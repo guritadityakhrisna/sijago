@@ -1,0 +1,22 @@
+# Dependensi
+node_modules/
+
+# Variabel environment (rahasia) - gunakan .env.example sebagai template
+.env
+.env.*
+!.env.example
+
+# Hasil build
+dist/
+build/
+
+# Log & berkas sistem
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/

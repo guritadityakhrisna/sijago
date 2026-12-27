@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<!-- File: 01-versi-html-js/index.html
+     Struktur HTML utama aplikasi Sijago. Styling ada di css/style.css, logika di js/ (ES Modules, titik masuk js/app.js).
+     Aplikasi ini memakai ES Modules sehingga HARUS dibuka lewat web server lokal (lihat README.md), bukan klik dua kali file ini. -->
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" id="viewportMeta" content="width=1400">
+<script src="js/viewport.js"></script>
+<title>Gurit's Si Jago — Kehadiran Siswa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="window.__gmLibErr=(window.__gmLibErr||[]).concat('pdf')"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" onerror="window.__gmLibErr=(window.__gmLibErr||[]).concat('xlsx')"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<!-- Seluruh styling aplikasi -->
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0FBFB0" stroke-width="1.6"><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+      </div>
+      <div>
+        <div class="name">Gurit's Si Jago</div>
+        <div class="tag">Sistem Informasi Jurnal &amp; Agenda Guru Online</div>
+      </div>
+    </div>
+    <div class="login-title">Masuk</div>
+    <div class="login-sub">Silakan login untuk membuka aplikasi.</div>
+
+    <div class="login-error" id="loginError">Username atau password salah.</div>
+
+    <form id="loginForm" autocomplete="off">
+      <div class="login-field">
+        <label>Username</label>
+        <div class="wrap"><input type="text" id="loginUser" placeholder="Username" autocomplete="username"></div>
+      </div>
+      <div class="login-field">
+        <label>Password</label>
+        <div class="wrap">
+          <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
+          <button type="button" class="togglepw" id="loginTogglePw" tabindex="-1">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <label class="login-remember"><input type="checkbox" id="loginRemember"> Ingat saya di perangkat ini</label>
+      <button type="submit" class="login-btn">Masuk</button>
+    </form>
+
+    <div class="login-hint">Login tersimpan di perangkat ini saja.<br>Hubungi admin bila lupa username/password.</div>
+  </div>
+</div>
+
+<div class="app" id="appRoot" style="display:none;">
+
+  <aside class="sidebar" id="sidebar">
+    <div style="margin:14px 10px 0;flex:none;"><img alt="Elektronika Stigabaya" style="display:block;width:100%;height:auto;" src="assets/logo-stigabaya.png"></div>
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0FBFB0" stroke-width="1.6"><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="name">Gurit's Si Jago</div>
+        <div class="tag">Aplikasi <b>S</b>istem <b>I</b>nformasi <b>J</b>urnal &amp; <b>A</b>genda <b>G</b>uru <b>O</b>nline</div>
+      </div>
+    </div>
+
+    <div class="who">
+      <div class="who-avatar" id="whoAvatar">GA</div>
+      <div class="who-info">
+        <div class="value" id="whoKelas">Gurit Aditya Khrisna</div>
+        <div class="label" id="whoLabel">Guru Teknik Elektronika</div>
+      </div>
+    </div>
+
+    <nav class="menu">
+      <a class="menu-item active" href="#" data-page="dashboard">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+        Dashboard
+      </a>
+      <a class="menu-item" href="#" data-page="cptpatp">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5a2 2 0 012-2h8l6 6v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 3v6h6"/><path d="M8 12h8M8 16h5"/></svg>
+        CP-TP-ATP
+      </a>
+      <div class="menu-item" id="protaProsemToggle">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M6.5 13.5l3 3 6-6"/></svg>
+        Prota &amp; Prosem
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="submenu" id="protaProsemSub">
+        <a href="#" data-page="prota">Prota</a>
+        <a href="#" data-page="prosem">Prosem</a>
+      </div>
+      <a class="menu-item" href="#" data-page="kehadiran">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+        Kehadiran
+      </a>
+      <a class="menu-item" href="#" data-page="jurnal">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5a2 2 0 012-2h8l6 6v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        Jurnal Mengajar
+      </a>
+      <div class="menu-item" id="nilaiToggle">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13H6z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg>
+        Nilai
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="submenu" id="nilaiSub">
+        <a href="#" data-page="sumatif">Sumatif</a>
+        <a href="#" data-page="formatif">Formatif</a>
+        <a href="#" data-page="nilaiakhir">Nilai Akhir</a>
+      </div>
+      <a class="menu-item" href="#" data-page="prakerin">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/></svg>
+        Magang/Prakerin
+      </a>
+      <a class="menu-item" href="#" data-page="laporan">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5a2 2 0 012-2h8l6 6v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 3v6h6"/></svg>
+        Laporan
+      </a>
+      <a class="menu-item" href="#" data-page="rpp">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><path d="M9 7h7M9 11h7"/></svg>
+        RPP/ Modul Ajar
+      </a>
+      <a class="menu-item" href="#" data-page="bahanajar">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/><path d="M9.5 9l4 2.5-4 2.5z"/></svg>
+        Bahan Ajar
+      </a>
+      <a class="menu-item" href="#" data-page="lkpd">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><path d="M9 7h7M9 11h7M9 15h4"/></svg>
+        LKPD
+      </a>
+      <a class="menu-item" href="#" data-page="asesmen">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+        Assesmen dan Refleksi
+      </a>
+      <a class="menu-item" href="#" data-page="media">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/><path d="M9.5 9l4 2.5-4 2.5z"/></svg>
+        Media Pembelajaran
+      </a>
+      <a class="menu-item" href="#" data-page="sintaks">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/><path d="M4 6h1M4 12h1M4 18h1"/></svg>
+        Sintaks Pembelajaran
+      </a>
+      <a class="menu-item" href="#" data-page="mendalam">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+        Pembelajaran Mendalam
+      </a>
+      <a class="menu-item" href="#" data-page="link">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.07 0L4.1 13.83a5 5 0 007.07 7.07l1.5-1.5"/></svg>
+        Link
+      </a>
+      <a class="menu-item" href="#" data-page="sistemberfikir">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="6" r="2.2"/><circle cx="6" cy="17" r="2.2"/><circle cx="18" cy="17" r="2.2"/><path d="M12 8.2v3M10.2 13.8L7.6 15.2M13.8 13.8l2.6 1.4"/></svg>
+        Sistem Berfikir
+      </a>
+      <div class="menu-item" id="pengaturanToggle">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Pengaturan
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="submenu" id="pengaturanSub">
+        <a href="#" data-page="pengaturan" data-tab="siswa" class="active">Data Siswa</a>
+        <a href="#" data-page="pengaturan" data-tab="master">Data Master</a>
+        <a href="#" data-page="pengaturan" data-tab="kelas">Kelas &amp; Wali Kelas</a>
+        <a href="#" data-page="pengaturan" data-tab="akun">Akun &amp; Login</a>
+        <a href="#" data-page="backup">Backup &amp; Tahun Ajaran</a>
+        <a href="#" data-page="arsip">Arsip Tahun Pelajaran</a>
+      </div>
+      <a class="menu-item" href="#" data-page="profil">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg>
+        Profil
+      </a>
+    </nav>
+
+    <div class="logout-wrap">
+      <a class="logout" href="#" id="logoutBtn">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+        Keluar
+      </a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="menu-toggle" id="menuToggle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </div>
+      <div class="jalan"><span id="jalanTeks"></span></div>
+      <div class="sem-switch" id="semSwitch" title="Semester aktif (data Ganjil &amp; Genap tersimpan terpisah)">
+        <button type="button" data-sem="Ganjil">Ganjil</button>
+        <button type="button" data-sem="Genap">Genap</button>
+      </div>
+      <div class="user-chip">
+        <div class="av" id="chipAvatar">GA</div>
+        <span id="chipName">Gurit Aditya Khrisna</span>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="content-page" id="pageDashboard">
+
+      <div class="dash-banner">
+        <div class="dash-banner-text">
+          <div class="dash-greet" id="dashGreet">Sistem online. Semua modul telah diperiksa dan siap digunakan.</div>
+          <div class="dash-name" id="dashGuruName">Gurit Aditya Khrisna</div>
+          <div class="dash-date" id="dashDate">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            Sabtu, 25 Juli 2026
+            <span class="dash-clock" id="dashClock">--:--:--</span>
+          </div>
+          <div class="dash-reminder" id="dashReminder" style="display:none;"></div>
+          <div class="dash-reminder" id="dashSintaksReminder" style="display:none;"></div>
+          <!-- Suara dashboard diambil dari file audio yang di-hosting di Supabase Storage.
+               Jika URL tidak bisa diakses/gagal dimuat, sistem otomatis kembali memakai suara robot bawaan (text-to-speech). -->
+          <audio id="dashVoiceClip" src="https://ayvcgsceazrracgrlbbm.supabase.co/storage/v1/object/public/audio/dashboard-voice.mp3" preload="auto" style="display:none;"></audio>
+        </div>
+        <div class="dash-banner-actions">
+          <button class="btn" id="dashVoiceToggle" onclick="toggleDashVoice()" title="Aktif/nonaktifkan suara sistem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </button>
+          <button class="btn" onclick="switchTo('kehadiran')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+            Ambil Absen
+          </button>
+          <button class="btn primary" onclick="switchTo('jurnal')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Buat Jurnal
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card dash-roadmap-hero">
+        <div class="table-head" style="flex-wrap:wrap;gap:10px;">
+          <h2>🗺️ Peta Jalan Pembelajaran <span class="badge mono" id="dashRoadmapBadge" style="background:var(--cyan);color:#fff;font-weight:700;box-shadow:0 2px 8px -2px rgba(26,175,192,.6);"></span></h2>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <select id="dashRoadmapKelas" onchange="onDashRoadmapFilterChange()" style="height:32px;border-radius:8px;border:1px solid var(--cyan);padding:0 8px;font-size:12px;"></select>
+            <select id="dashRoadmapMapel" onchange="onDashRoadmapFilterChange()" style="height:32px;border-radius:8px;border:1px solid var(--cyan);padding:0 8px;font-size:12px;"></select>
+            <select id="dashRoadmapSemester" onchange="onDashRoadmapFilterChange()" style="height:32px;border-radius:8px;border:1px solid var(--cyan);padding:0 8px;font-size:12px;">
+              <option value="Ganjil">Semester Ganjil</option>
+              <option value="Genap">Semester Genap</option>
+            </select>
+          </div>
+        </div>
+        <div style="padding:18px 20px 6px;">
+          <div id="dashRoadmapProgressWrap"></div>
+        </div>
+        <div id="dashRoadmapSvgWrap" style="padding:4px 20px 8px;overflow-x:auto;"></div>
+        <div id="dashRoadmapSummary" style="padding:4px 20px 20px;"></div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:22px;">
+        <div class="table-head">
+          <h2>📊 Data Statistik Kelas yang Diampu</h2>
+        </div>
+        <div class="kpi-grid" style="padding:18px 20px;margin-bottom:0;">
+          <div class="kpi"><div class="kpi-ic">🎓</div><div><div class="kpi-num" id="kpiSiswa">0</div><div class="kpi-lbl">Total Siswa</div></div></div>
+          <div class="kpi"><div class="kpi-ic">🏫</div><div><div class="kpi-num" id="kpiKelas">0</div><div class="kpi-lbl">Kelas Diampu</div></div></div>
+          <div class="kpi"><div class="kpi-ic">✅</div><div><div class="kpi-num" id="kpiHadir">-</div><div class="kpi-lbl">Rata Kehadiran Bulan Ini</div></div></div>
+          <div class="kpi"><div class="kpi-ic">📝</div><div><div class="kpi-num" id="kpiJurnal">0</div><div class="kpi-lbl">Jurnal Bulan Ini</div></div></div>
+        </div>
+
+        <div style="border-top:1px solid var(--line-soft);padding:18px 20px 20px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <h2 style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;color:var(--ink);margin:0;">📈 Statistik Korelasi (Melihat Hubungan)</h2>
+            <span class="badge mono" id="dashKorelasiBadge" style="background:var(--blue);"></span>
+          </div>
+          <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;color:var(--ink-soft);line-height:1.6;">
+            <li><b>Korelasi Pearson / Spearman:</b> Mengukur kekuatan hubungan antara persentase kehadiran dengan nilai sumatif dan nilai formatif.</li>
+            <li><b>Nilai Koefisien (r):</b> Jika hasilnya mendekati +1, artinya semakin tinggi kehadiran, semakin tinggi pula nilainya — baik sumatif maupun formatif (korelasi positif).</li>
+          </ul>
+          <div id="dashKorelasiChartWrap" style="overflow-x:auto;"></div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="panel-card dash-col-main">
+          <div class="table-head">
+            <h2>Kehadiran per Kelas <span class="badge" id="dashLapBulan">Juli 2026</span></h2>
+            <div class="dash-legend">
+              <span><span class="dot" style="background:var(--green);"></span>Hadir</span>
+              <span><span class="dot" style="background:var(--amber);"></span>Izin</span>
+              <span><span class="dot" style="background:var(--blue);"></span>Sakit</span>
+              <span><span class="dot" style="background:var(--red);"></span>Alpha</span>
+            </div>
+          </div>
+          <div style="padding:10px 20px 4px;">
+            <svg id="dashDonutSvg" width="100%" viewBox="0 0 700 240" style="overflow:visible;"></svg>
+          </div>
+          <div id="dashDonutDetail" style="padding:0 20px 18px;"></div>
+          <div class="table-head dash-section-divider">
+            <h2>Progres Nilai Sumatif per Kelas <span class="badge" id="dashSemesterLabel">Semester Ganjil</span></h2>
+          </div>
+          <div id="dashNilaiProgress" style="padding:18px 20px 22px;"></div>
+        </div>
+
+        <div class="panel-card dash-col-side">
+          <div class="table-head">
+            <h2>Aktivitas Jurnal Terbaru</h2>
+          </div>
+          <div id="dashJurnalFeed" style="padding:8px 18px 20px;"></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Jadwal Mengajar <span class="badge" id="jadwalCount">0 sesi</span></h2>
+          <button class="btn primary" style="padding:6px 12px;font-size:12.5px;" onclick="toggleJadwalForm()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Tambah Jadwal
+          </button>
+        </div>
+        <div id="jadwalFormWrap" style="display:none;padding:14px 20px;border-bottom:1px solid var(--line-soft);gap:10px;flex-wrap:wrap;align-items:flex-end;flex-direction:row;">
+          <div class="field select-wrap" style="margin:0;min-width:120px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Hari</label>
+            <select id="jadwalHari" style="height:36px;">
+              <option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Jam</label>
+            <input type="text" id="jadwalJam" placeholder="07.00 - 08.30" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:120px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Kelas</label>
+            <select id="jadwalKelas" style="height:36px;"></select>
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:170px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Mapel</label>
+            <select id="jadwalMapel" style="height:36px;"></select>
+          </div>
+          <div class="field" style="margin:0;min-width:120px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Ruang</label>
+            <input type="text" id="jadwalRuang" placeholder="Bengkel 3" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+          </div>
+          <button class="btn primary" style="padding:0 16px;height:36px;" onclick="addJadwal()">Simpan</button>
+        </div>
+        <div id="jadwalWrap" style="padding:6px 20px 18px;"></div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageKehadiran" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <div>
+            <h1>Kehadiran Siswa</h1>
+            <div class="sub">Kelas <span id="labelKelas1">X TAV 1</span> &middot; Bulan <span id="labelBulan">Juli</span> <span id="labelTahun">2026</span></div>
+          </div>
+        </div>
+        <div class="export-group">
+          <button class="btn primary" onclick="openAbsenModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+            Ambil Absen Harian
+          </button>
+          <button class="btn pdf" onclick="exportKehadiranPDF()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>
+            PDF
+          </button>
+          <button class="btn excel" onclick="exportKehadiranExcel()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>
+            Excel
+          </button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat hadir"><div class="top"><div class="num" id="statHadir">0</div><div class="led"></div></div><div class="lbl">Hadir</div></div>
+        <div class="stat izin"><div class="top"><div class="num" id="statIzin">0</div><div class="led"></div></div><div class="lbl">Izin</div></div>
+        <div class="stat sakit"><div class="top"><div class="num" id="statSakit">0</div><div class="led"></div></div><div class="lbl">Sakit</div></div>
+        <div class="stat alpha"><div class="top"><div class="num" id="statAlpha">0</div><div class="led"></div></div><div class="lbl">Alpha</div></div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="filters">
+          <div class="field select-wrap">
+            <label>Kelas</label>
+            <select id="fKelas"></select>
+          </div>
+          <div class="field select-wrap">
+            <label>Bulan</label>
+            <select id="fBulan"></select>
+          </div>
+          <div class="field select-wrap">
+            <label>Tahun</label>
+            <select id="fTahun">
+              <option>2026</option><option>2025</option>
+            </select>
+          </div>
+          <div class="field select-wrap">
+            <label>Mata Pelajaran</label>
+            <select id="fMapel">
+              <option value="all">Semua Mapel</option>
+              <option value="BING">Bahasa Inggris</option>
+              <option value="DEL">Digital Elektronika</option>
+              <option value="PRG">Pemrograman C++/Python</option>
+              <option value="IOT">Sistem IoT</option>
+            </select>
+          </div>
+          <div class="field select-wrap">
+            <label>Status</label>
+            <select id="fStatus">
+              <option value="all">Semua</option>
+              <option value="H">Hadir</option>
+              <option value="I">Izin</option>
+              <option value="S">Sakit</option>
+              <option value="A">Alpha</option>
+            </select>
+          </div>
+          <button class="btn-apply" onclick="renderTable()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16l-6 8v6l-4 2v-8z"/></svg>
+            Tampilkan
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="absen-head">
+          <div class="absen-head-row"><span class="lbl">Kelas / Komp. Keahlian</span><span class="val" id="absenKelas">: X TAV 1</span></div>
+          <div class="absen-head-row"><span class="lbl">Bulan / Tahun</span><span class="val" id="absenBulan">: -</span></div>
+        </div>
+        <div class="table-head">
+          <h2>Rekap Kehadiran <span class="badge" id="dataCount">1 data</span></h2>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+              <input type="text" id="searchName" placeholder="Cari nama siswa..." oninput="renderTable()">
+            </div>
+            <span class="badge count" id="siswaCount">10 Siswa</span>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="att rekap-blue">
+            <thead>
+              <tr id="tableHeadRow"></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card" id="rekapSIACard" style="margin-top:18px;">
+        <div class="table-head">
+          <h2>Rekap Sakit / Izin / Alpha <span class="badge" id="rekapSIACount">0 siswa</span></h2>
+          <div class="export-group">
+            <button class="btn pdf" onclick="exportRekapSIAPDF()">PDF</button>
+            <button class="btn excel" onclick="exportRekapSIAExcel()">Excel</button>
+          </div>
+        </div>
+        <div class="filters" style="padding-bottom:6px;">
+          <div class="field select-wrap">
+            <label>Kelas</label>
+            <select id="rekapKelas" onchange="renderRekapSIA()"></select>
+          </div>
+          <div class="field select-wrap">
+            <label>Rekap</label>
+            <select id="rekapMode" onchange="renderRekapSIA()">
+              <option value="bulan">Per Bulan</option>
+              <option value="semester">Per Semester</option>
+            </select>
+          </div>
+          <div class="field select-wrap">
+            <label>Tahun Ajaran</label>
+            <select id="rekapTA" onchange="renderRekapSIA()"></select>
+          </div>
+          <div class="field select-wrap">
+            <label>Semester</label>
+            <select id="rekapSemester" onchange="rekapSemesterChanged()">
+              <option value="Ganjil">Semester 1 (Ganjil)</option>
+              <option value="Genap">Semester 2 (Genap)</option>
+            </select>
+          </div>
+          <div class="field select-wrap" id="rekapBulanWrap">
+            <label>Bulan</label>
+            <select id="rekapBulan" onchange="renderRekapSIA()"></select>
+          </div>
+        </div>
+        <div style="padding:0 20px 12px;font-size:11.5px;color:var(--ink-faint);" id="rekapSIAInfo"></div>
+        <div class="table-scroll">
+          <table class="att rekap-blue">
+            <thead><tr id="rekapSIAHead"></tr></thead>
+            <tbody id="rekapSIABody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pagePrakerin" style="display:none;">
+        <div class="panel-card">
+          <div class="table-head">
+            <h2>Magang/Prakerin <span class="badge" id="pkrInfo"></span></h2>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <select id="pkrKelas" onchange="renderPrakerin()" style="height:34px;border-radius:8px;border:1px solid var(--line);padding:0 10px;"></select>
+              <div class="search-box"><input type="text" id="pkrCari" placeholder="Cari nama siswa..." oninput="renderPrakerin()"></div>
+              <button class="btn pdf" onclick="pkrPdf()">PDF Semua</button>
+            </div>
+          </div>
+          <div id="pkrMsg" style="padding:0 20px 8px;font-size:13px;color:var(--red);"></div>
+          <div id="pkrMapel" style="display:flex;gap:14px;flex-wrap:wrap;padding:4px 20px 12px;font-size:13px;"></div>
+          <div class="table-scroll">
+            <table class="att">
+              <thead><tr><th>No</th><th class="name-col">Nama Siswa</th><th>Kelas</th><th>Nilai</th><th>Sikap</th><th>Tuntas</th><th>PDF</th></tr></thead>
+              <tbody id="pkrBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="content-page" id="pageLaporan" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19V5a2 2 0 012-2h8l6 6v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 3v6h6"/></svg>
+          </div>
+          <div>
+            <h1>Laporan Kehadiran</h1>
+            <div class="sub">Grafik kehadiran siswa per kelas &middot; <span id="labelLaporanBulan">Juli</span> <span id="labelLaporanTahun">2026</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="lapHostLaporan"></div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="filters">
+          <div class="field select-wrap">
+            <label>Bulan</label>
+            <select id="lapBulan"></select>
+          </div>
+          <div class="field select-wrap">
+            <label>Tahun</label>
+            <select id="lapTahun"></select>
+          </div>
+          <button class="btn-apply" onclick="renderLaporan()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16l-6 8v6l-4 2v-8z"/></svg>
+            Tampilkan
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Kehadiran per Kelas <span class="badge" id="lapCount">3 kelas</span></h2>
+        </div>
+        <div id="lapChartWrap" style="padding:6px 20px 14px;display:flex;flex-direction:column;gap:6px;"></div>
+        <div class="table-scroll">
+          <table class="att">
+            <thead>
+              <tr>
+                <th class="name-col">Kelas</th>
+                <th style="text-align:center;">Hadir</th>
+                <th style="text-align:center;">Izin</th>
+                <th style="text-align:center;">Sakit</th>
+                <th style="text-align:center;">Alpha</th>
+                <th style="text-align:center;">% Kehadiran</th>
+              </tr>
+            </thead>
+            <tbody id="lapTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-top:20px;">
+        <div class="table-head">
+          <h2>Laporan Kehadiran &amp; Nilai per Siswa <span class="badge" id="lapSemesterLabel">Semester Ganjil</span></h2>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <select id="lapSiswaKelas" onchange="renderLaporan()" style="height:34px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--panel);"></select>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+              <input type="text" id="lapSiswaSearch" placeholder="Cari nama siswa..." oninput="renderLaporan()">
+            </div>
+            <span class="badge count" id="lapSiswaCount">0 Siswa</span>
+            <button class="btn pdf" onclick="exportLaporanSiswaPDF()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>
+              PDF
+            </button>
+          </div>
+        </div>
+        <div class="dash-legend" style="padding:2px 20px 12px;">
+          <span><span class="dot" style="background:var(--green);"></span>Hadir</span>
+          <span><span class="dot" style="background:var(--amber);"></span>Izin</span>
+          <span><span class="dot" style="background:var(--blue);"></span>Sakit</span>
+          <span><span class="dot" style="background:var(--red);"></span>Alpha</span>
+          <span><span class="dot" style="background:var(--cyan);"></span>Nilai Modul (semakin hijau = semakin tinggi)</span>
+        </div>
+        <div class="table-scroll">
+          <table class="att">
+            <thead>
+              <tr>
+                <th class="name-col">Nama Siswa</th>
+                <th style="min-width:80px;">Kelas</th>
+                <th style="min-width:44px;">H</th>
+                <th style="min-width:44px;">I</th>
+                <th style="min-width:44px;">S</th>
+                <th style="min-width:44px;">A</th>
+                <th style="min-width:90px;">% Kehadiran</th>
+                <th style="min-width:190px;">Tren Kehadiran Harian</th>
+                <th style="min-width:90px;">Rata Nilai</th>
+                <th style="min-width:130px;">Tren Nilai per Modul</th>
+              </tr>
+            </thead>
+            <tbody id="lapSiswaTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageSumatif" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3h9l5 5v13H6z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg>
+          </div>
+          <div>
+            <h1>Nilai Sumatif</h1>
+            <div class="sub">Kelas <span id="labelKelasSumatif">X TAV 1</span> &middot; Semester <span id="labelSemesterSumatif">Ganjil</span> &middot; klik nilai untuk mengisi</div>
+          </div>
+        </div>
+        <div class="export-group">
+          <div class="field select-wrap" style="min-width:150px;margin:0;">
+            <select id="sumatifSemesterSelect" style="height:36px;">
+              <option value="Ganjil">Semester Ganjil</option>
+              <option value="Genap">Semester Genap</option>
+            </select>
+          </div>
+          <div class="field select-wrap" style="min-width:150px;margin:0;">
+            <select id="sumatifKelasSelect" style="height:36px;"></select>
+          </div>
+          <button class="btn pdf" onclick="downloadSumatifPDF()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>
+            Download PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="filters" style="grid-template-columns:auto auto auto auto 1fr;">
+          <div class="field">
+            <label>Modul dari</label>
+            <input type="number" id="sumatifModulDari" min="1" value="1">
+          </div>
+          <div class="field">
+            <label>Modul sampai</label>
+            <input type="number" id="sumatifModulSampai" min="1" value="18">
+          </div>
+          <button class="btn-apply" onclick="applySumatifModulRange()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16l-6 8v6l-4 2v-8z"/></svg>
+            Terapkan
+          </button>
+          <button class="btn primary" onclick="simpanSumatif()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+            Simpan
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Daftar Nilai Sumatif <span class="badge" id="sumatifCount">1 data</span></h2>
+        </div>
+        <div class="table-scroll">
+          <table class="att" id="sumatifTable" style="min-width:1550px;">
+            <thead>
+              <tr id="sumatifHeadRow"></tr>
+            </thead>
+            <tbody id="sumatifBody"></tbody>
+          </table>
+        </div>
+        <div style="padding:16px 20px;border-top:1px solid var(--line-soft);display:flex;justify-content:flex-end;">
+          <button class="btn primary" onclick="simpanSumatif()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+            Simpan
+          </button>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageFormatif" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3h9l5 5v13H6z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg>
+          </div>
+          <div>
+            <h1>Nilai Formatif</h1>
+            <div class="sub">Kelas <span id="labelKelasFormatif">X TAV 1</span> &middot; Semester <span id="labelSemesterFormatif">Ganjil</span> &middot; klik nilai untuk mengisi</div>
+          </div>
+        </div>
+        <div class="export-group">
+          <div class="field select-wrap" style="min-width:150px;margin:0;">
+            <select id="formatifSemesterSelect" style="height:36px;">
+              <option value="Ganjil">Semester Ganjil</option>
+              <option value="Genap">Semester Genap</option>
+            </select>
+          </div>
+          <div class="field select-wrap" style="min-width:150px;margin:0;">
+            <select id="formatifKelasSelect" style="height:36px;"></select>
+          </div>
+          <button class="btn pdf" onclick="downloadFormatifPDF()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>
+            Download PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="filters" style="grid-template-columns:auto auto auto auto 1fr;">
+          <div class="field">
+            <label>Formatif dari</label>
+            <input type="number" id="formatifModulDari" min="1" value="1">
+          </div>
+          <div class="field">
+            <label>Formatif sampai</label>
+            <input type="number" id="formatifModulSampai" min="1" value="17">
+          </div>
+          <button class="btn-apply" onclick="applyFormatifModulRange()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16l-6 8v6l-4 2v-8z"/></svg>
+            Terapkan
+          </button>
+          <button class="btn primary" onclick="simpanFormatif()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+            Simpan
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Daftar Nilai Formatif <span class="badge" id="formatifCount">1 data</span></h2>
+        </div>
+        <div class="table-scroll">
+          <table class="att" id="formatifTable" style="min-width:1550px;">
+            <thead>
+              <tr id="formatifHeadRow"></tr>
+            </thead>
+            <tbody id="formatifBody"></tbody>
+          </table>
+        </div>
+        <div style="padding:16px 20px;border-top:1px solid var(--line-soft);display:flex;justify-content:flex-end;">
+          <button class="btn primary" onclick="simpanFormatif()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+            Simpan
+          </button>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageNilaiAkhir" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3h9l5 5v13H6z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg>
+          </div>
+          <div>
+            <h1>Nilai Akhir</h1>
+            <div class="sub">Kelas <span id="labelKelasNilaiAkhir">X TAV 1</span> &middot; Semester <span id="labelSemesterNilaiAkhir">Ganjil</span> &middot; klik PTS/PAS untuk mengisi</div>
+          </div>
+        </div>
+        <div class="export-group">
+          <div class="field select-wrap" style="min-width:150px;margin:0;">
+            <select id="nilaiAkhirSemesterSelect" style="height:36px;">
+              <option value="Ganjil">Semester Ganjil</option>
+              <option value="Genap">Semester Genap</option>
+            </select>
+          </div>
+          <div class="field select-wrap" style="min-width:150px;margin:0;">
+            <select id="nilaiAkhirKelasSelect" style="height:36px;"></select>
+          </div>
+          <button class="btn pdf" onclick="downloadNilaiAkhirPDF()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>
+            Download PDF
+          </button>
+          <button class="btn excel" onclick="downloadNilaiAkhirExcel()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>
+            Download Excel
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Rekap Nilai Akhir <span class="badge" id="nilaiAkhirCount">1 data</span></h2>
+        </div>
+        <div style="padding:0 20px 14px;font-size:11.5px;color:var(--ink-faint);">
+          Rata Formatif &amp; Rata Modul (Sumatif) diambil otomatis dari menu Formatif dan Sumatif, sesuai rentang modul yang terakhir diinput di masing-masing menu. PTS dan PAS diisi manual dengan klik. Nilai Akhir Rapor = rata-rata dari komponen yang sudah terisi. Nilai Semester 1 (Ganjil) dan Semester 2 (Genap) dihitung dengan rumus yang sama dan selalu tampil, apa pun semester yang dipilih.
+        </div>
+        <div class="table-scroll">
+          <table class="att" id="nilaiAkhirTable" style="min-width:1150px;">
+            <thead>
+              <tr>
+                <th class="no-col">No</th>
+                <th class="name-col">Nama</th>
+                <th class="induk-col">NIS</th>
+                <th class="jk-col">JK</th>
+                <th class="rata-col">Rata Formatif</th>
+                <th class="rata-col">Rata Modul (Sumatif)</th>
+                <th class="pts-col">PTS</th>
+                <th class="pas-col">PAS</th>
+                <th class="akhir-col">Nilai Akhir Rapor</th>
+                <th class="predikat-col">Predikat / Status</th>
+                <th class="akhir-col">Nilai Semester 1</th>
+                <th class="akhir-col">Nilai Semester 2</th>
+              </tr>
+            </thead>
+            <tbody id="nilaiAkhirBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card" id="rekapNilaiCard" style="margin-top:18px;">
+        <div class="table-head">
+          <h2>Rekap Nilai Per Bulan &amp; Per Semester <span class="badge" id="rekapNilaiCount">0 siswa</span></h2>
+          <div class="export-group">
+            <button class="btn pdf" onclick="exportRekapNilaiPDF()">PDF</button>
+            <button class="btn excel" onclick="exportRekapNilaiExcel()">Excel</button>
+          </div>
+        </div>
+        <div class="filters" style="padding-bottom:6px;">
+          <div class="field select-wrap">
+            <label>Rekap</label>
+            <select id="rekapNilaiMode" onchange="renderRekapNilai()">
+              <option value="bulan">Per Bulan</option>
+              <option value="semester">Per Semester</option>
+            </select>
+          </div>
+          <div class="field select-wrap" id="rekapNilaiSemWrap">
+            <label>Semester</label>
+            <select id="rekapNilaiSemester" onchange="rekapNilaiSemesterChanged()">
+              <option value="Ganjil">Semester 1 (Ganjil)</option>
+              <option value="Genap">Semester 2 (Genap)</option>
+            </select>
+          </div>
+          <div class="field select-wrap" id="rekapNilaiBulanWrap">
+            <label>Bulan</label>
+            <select id="rekapNilaiBulan" onchange="renderRekapNilai()"></select>
+          </div>
+          <button class="btn-apply" id="rekapNilaiMapBtn" onclick="toggleNilaiBulanMap()">Atur Modul per Bulan</button>
+        </div>
+        <div id="rekapNilaiMapWrap" style="display:none;padding:0 20px 12px;"></div>
+        <div style="padding:0 20px 12px;font-size:11.5px;color:var(--ink-faint);" id="rekapNilaiInfo"></div>
+        <div class="table-scroll">
+          <table class="att rekap-blue">
+            <thead><tr id="rekapNilaiHead"></tr></thead>
+            <tbody id="rekapNilaiBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageJurnal" style="display:none;">
+        <div class="page-head">
+          <div class="page-title">
+            <div class="sq">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19V5a2 2 0 012-2h8l6 6v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+            </div>
+            <div>
+              <h1>Jurnal Mengajar</h1>
+              <div class="sub">Kelas <span id="labelKelas3">X TAV 1</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="jurnal-app">
+          <div class="jw-tabs">
+            <button class="jw-tab active" id="jwTabBtnBuat" onclick="showJurnalTab('buat')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Buat Jurnal
+            </button>
+            <button class="jw-tab" id="jwTabBtnArsip" onclick="showJurnalTab('arsip')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 012-2h8l6 6v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+              Arsip Jurnal
+            </button>
+            <button class="jw-tab" id="jwTabBtnConfig" onclick="showJurnalTab('config')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+              Pengaturan
+            </button>
+          </div>
+
+          <!-- TAB: BUAT JURNAL -->
+          <div class="jw-page active" id="jwPageBuat">
+            <div class="jw-card">
+              <div class="jw-card-title"><div class="ic">👤</div> Identitas Guru</div>
+              <div class="jw-grid-3" style="margin-bottom:14px;">
+                <div class="jw-field"><label>Nama Pendidik</label><input type="text" id="jwNama" placeholder="Nama..." autocomplete="off"></div>
+                <div class="jw-field"><label>Mapel</label><input type="text" id="jwMapel" placeholder="Mapel..." autocomplete="off"></div>
+                <div class="jw-field"><label>Kelas</label><select id="jwKelas" onchange="jwAutoFillAbsensi()"></select></div>
+              </div>
+              <div class="jw-grid-4">
+                <div class="jw-field"><label>Jam Pelajaran</label><input type="text" id="jwJam" placeholder="Jam ke..." autocomplete="off"></div>
+                <div class="jw-field"><label>Prog. Keahlian</label><input type="text" id="jwPk" placeholder="PK..." autocomplete="off" value="Teknik Audio Video"></div>
+                <div class="jw-field">
+                  <label>Semester</label>
+                  <select id="jwSmt"><option value="1 (Ganjil)">1 (Ganjil)</option><option value="2 (Genap)">2 (Genap)</option></select>
+                </div>
+                <div class="jw-field"><label>Tanggal</label><input type="date" id="jwTanggal" onchange="jwAutoFillAbsensi()"></div>
+              </div>
+            </div>
+
+            <div class="jw-card">
+              <div class="jw-card-title"><div class="ic">📚</div> CP, TP &amp; Materi</div>
+              <div class="jw-grid-2" style="margin-bottom:14px;">
+                <div class="jw-field"><label>Capaian Pembelajaran (CP)</label><input type="text" id="jwCp" placeholder="CP..." autocomplete="off"></div>
+                <div class="jw-field"><label>Tujuan Pembelajaran (TP)</label><input type="text" id="jwTp" placeholder="TP..." autocomplete="off"></div>
+              </div>
+              <div class="jw-grid-2">
+                <div class="jw-field"><label>Konten Materi</label><input type="text" id="jwKonten" placeholder="Konten..." autocomplete="off"></div>
+                <div class="jw-field"><label>Kompetensi Materi</label><input type="text" id="jwKompetensi" placeholder="Kompetensi..." autocomplete="off"></div>
+              </div>
+            </div>
+
+            <div class="jw-card">
+              <div class="jw-card-title"><div class="ic">👥</div> Absensi &amp; Catatan</div>
+              <div style="font-size:12.5px;color:#6b7280;margin:-6px 0 12px;">Terisi otomatis dari data <b>Kehadiran Siswa</b> sesuai Kelas &amp; Tanggal di atas. Bisa diedit manual bila perlu.</div>
+              <div class="jw-absen-row">
+                <div class="jw-counters">
+                  <div class="jw-counter sakit">
+                    <div class="jw-counter-label sakit">Sakit</div>
+                    <div class="jw-counter-ctrl">
+                      <button class="jw-cbtn sakit" onclick="jwChangeCount('sakit',-1)">−</button>
+                      <div class="jw-counter-val" id="jwValSakit">0</div>
+                      <button class="jw-cbtn sakit" onclick="jwChangeCount('sakit',1)">+</button>
+                    </div>
+                  </div>
+                  <div class="jw-counter izin">
+                    <div class="jw-counter-label izin">Izin</div>
+                    <div class="jw-counter-ctrl">
+                      <button class="jw-cbtn izin" onclick="jwChangeCount('izin',-1)">−</button>
+                      <div class="jw-counter-val" id="jwValIzin">0</div>
+                      <button class="jw-cbtn izin" onclick="jwChangeCount('izin',1)">+</button>
+                    </div>
+                  </div>
+                  <div class="jw-counter alpha">
+                    <div class="jw-counter-label alpha">Alpha</div>
+                    <div class="jw-counter-ctrl">
+                      <button class="jw-cbtn alpha" onclick="jwChangeCount('alpha',-1)">−</button>
+                      <div class="jw-counter-val" id="jwValAlpha">0</div>
+                      <button class="jw-cbtn alpha" onclick="jwChangeCount('alpha',1)">+</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="jw-total-box">
+                  <div class="jw-total-label">Total Absen</div>
+                  <div class="jw-total-val" id="jwValTotal">00</div>
+                </div>
+              </div>
+              <div class="jw-grid-2">
+                <div class="jw-field"><label>Siswa Tidak Hadir</label><textarea id="jwSiswaAbsen" placeholder="Nama - Alasan..."></textarea></div>
+                <div class="jw-field"><label>Catatan Jurnal</label><textarea id="jwCatatan" placeholder="Evaluasi pembelajaran..."></textarea></div>
+              </div>
+            </div>
+
+            <div class="jw-card">
+              <div class="jw-card-title"><div class="ic">📷</div> Foto Kegiatan</div>
+              <div class="jw-foto-area" id="jwFotoArea" onclick="document.getElementById('jwFotoInput').click()">
+                <div class="jw-foto-placeholder" id="jwFotoPlaceholder">
+                  <div class="ico">📷</div>
+                  <h3>Ambil Foto Kegiatan</h3>
+                  <p>Klik untuk upload foto</p>
+                </div>
+                <img id="jwFotoPreview" style="display:none;" alt="Foto kegiatan">
+                <button class="jw-foto-remove" id="jwFotoRemove" style="display:none;" onclick="jwRemoveFoto(event)">✕</button>
+              </div>
+              <input type="file" id="jwFotoInput" accept="image/*" style="display:none;" onchange="jwLoadFoto(event)">
+            </div>
+
+            <div class="jw-btn-row">
+              <button class="jw-save-btn" onclick="jwSimpanJurnal()">💾 Simpan</button>
+              <button class="jw-download-btn" onclick="jwDownloadJurnal()">📄 Download PDF</button>
+            </div>
+          </div>
+
+          <!-- TAB: ARSIP JURNAL -->
+          <div class="jw-page" id="jwPageArsip">
+            <div class="jw-archive-head">
+              <span class="jw-archive-title">ARSIP JURNAL</span>
+              <button class="btn" onclick="jwDownloadAllPDF()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+                Download Semua PDF
+              </button>
+            </div>
+            <div id="jwArchiveList"></div>
+          </div>
+
+          <!-- TAB: PENGATURAN JURNAL -->
+          <div class="jw-page" id="jwPageConfig">
+            <div class="jw-card">
+              <div class="jw-config-title">Konfigurasi Jurnal</div>
+              <div class="jw-config-section-title">Informasi Sekolah</div>
+              <div class="jw-field" style="margin-bottom:14px;"><label>Nama Guru (Default)</label><input type="text" id="jwCfgNama" placeholder="Nama Guru..." autocomplete="off"></div>
+              <div class="jw-field" style="margin-bottom:14px;"><label>NIP Guru</label><input type="text" id="jwCfgNip" placeholder="Contoh: 198501012010011001" autocomplete="off"></div>
+              <div class="jw-grid-2">
+                <div class="jw-field"><label>Nama Pemerintah/Yayasan</label><input type="text" id="jwCfgInstansi1" placeholder="Contoh: Pemerintah Provinsi Jawa Timur" autocomplete="off"></div>
+                <div class="jw-field"><label>Nama Dinas/Induk</label><input type="text" id="jwCfgInstansi2" placeholder="Contoh: Dinas Pendidikan" autocomplete="off"></div>
+              </div>
+              <div class="jw-field" style="margin:14px 0;"><label>Nama Institusi / Sekolah</label><input type="text" id="jwCfgSekolah" placeholder="Nama Sekolah..." autocomplete="off"></div>
+              <div class="jw-grid-2">
+                <div class="jw-field"><label>Alamat Sekolah</label><textarea id="jwCfgAlamat" placeholder="Alamat lengkap..."></textarea></div>
+                <div class="jw-field"><label>Nomor Telepon Sekolah</label><input type="text" id="jwCfgTelp" placeholder="0812..." autocomplete="off"></div>
+              </div>
+              <div class="jw-field" style="margin:14px 0;"><label>Kota &amp; Kode Pos</label><input type="text" id="jwCfgKota" placeholder="Contoh: SURABAYA (60234)" autocomplete="off"></div>
+              <div class="jw-field" style="margin-bottom:14px;">
+                <label>Logo Sekolah/Instansi</label>
+                <input type="file" id="jwCfgLogoInput" accept="image/*" onchange="jwCfgLogoChange(event)">
+                <div id="jwCfgLogoPreviewWrap" style="display:none;margin-top:8px;align-items:center;gap:10px;">
+                  <img id="jwCfgLogoPreview" style="width:44px;height:44px;object-fit:contain;border:1px solid var(--line-soft);border-radius:6px;background:#fff;">
+                  <button class="btn" style="padding:4px 10px;color:#A63A2C;" onclick="jwCfgLogoRemove()">Hapus Logo</button>
+                </div>
+              </div>
+              <button class="jw-save-btn" onclick="jwSaveConfig()">💾 Simpan Konfigurasi</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-page" id="pageCptpatp" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19V5a2 2 0 012-2h8l6 6v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 3v6h6"/><path d="M8 12h8M8 16h5"/></svg>
+          </div>
+          <div>
+            <h1>CP-TP-ATP</h1>
+            <div class="sub">Capaian, Tujuan &amp; Alur Tujuan Pembelajaran</div>
+          </div>
+        </div>
+        <div class="export-group">
+          <button class="btn primary" onclick="toggleCptpatpForm()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 17v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+            Tambah CP-TP-ATP
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card" id="cptpatpFormWrap" style="display:none;margin-bottom:18px;">
+        <div class="table-head">
+          <h2 id="cptpatpFormTitle">Tambah CP-TP-ATP</h2>
+        </div>
+        <div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;flex-wrap:wrap;gap:14px;">
+            <div class="field select-wrap" style="margin:0;min-width:150px;">
+              <label style="font-size:11px;color:var(--ink-faint);">Kelas</label>
+              <select id="cptpatpKelas"></select>
+            </div>
+            <div class="field select-wrap" style="margin:0;min-width:180px;">
+              <label style="font-size:11px;color:var(--ink-faint);">Mapel</label>
+              <select id="cptpatpMapel"></select>
+            </div>
+            <div class="field" style="margin:0;min-width:120px;">
+              <label style="font-size:11px;color:var(--ink-faint);">Fase</label>
+              <input type="text" id="cptpatpFase" placeholder="Contoh: F" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+            </div>
+          </div>
+          <div class="field" style="margin:0;">
+            <label style="font-size:11px;color:var(--ink-faint);">Capaian Pembelajaran (CP)</label>
+            <textarea id="cptpatpCp" rows="3" placeholder="Tuliskan Capaian Pembelajaran..." style="border-radius:8px;border:1px solid var(--line);padding:8px 10px;font-size:13px;width:100%;font-family:inherit;resize:vertical;"></textarea>
+          </div>
+          <div class="field" style="margin:0;">
+            <label style="font-size:11px;color:var(--ink-faint);">Tujuan Pembelajaran (TP)</label>
+            <textarea id="cptpatpTp" rows="3" placeholder="Tuliskan Tujuan Pembelajaran..." style="border-radius:8px;border:1px solid var(--line);padding:8px 10px;font-size:13px;width:100%;font-family:inherit;resize:vertical;"></textarea>
+          </div>
+          <div class="field" style="margin:0;">
+            <label style="font-size:11px;color:var(--ink-faint);">Alur Tujuan Pembelajaran (ATP)</label>
+            <textarea id="cptpatpAtp" rows="3" placeholder="Tuliskan Alur Tujuan Pembelajaran..." style="border-radius:8px;border:1px solid var(--line);padding:8px 10px;font-size:13px;width:100%;font-family:inherit;resize:vertical;"></textarea>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="btn primary" style="padding:0 16px;height:36px;" onclick="saveCptpatpEntry()">💾 Simpan</button>
+            <button type="button" class="btn" style="padding:0 16px;height:36px;" onclick="toggleCptpatpForm()">Batal</button>
+            <span id="cptpatpSavedMsg" style="font-size:12px;color:var(--green);display:none;">✓ Tersimpan.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Daftar CP-TP-ATP <span class="badge" id="cptpatpCount">0 data</span></h2>
+        </div>
+        <div id="cptpatpListWrap" style="padding:8px 20px 20px;"></div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageProta" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M7.5 13h2M7.5 17h2M11.5 13h2M11.5 17h2M15.5 13h2M15.5 17h2"/></svg>
+          </div>
+          <div>
+            <h1>Prota</h1>
+            <div class="sub">Program Tahunan &middot; ringkasan alokasi waktu Semester Ganjil &amp; Genap</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;">
+          <div class="field select-wrap" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Kelas</label>
+            <select id="protaKelas" onchange="renderProta()"></select>
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:180px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Mapel</label>
+            <select id="protaMapel" onchange="renderProta()"></select>
+          </div>
+          <div id="protaMingguInfo" style="font-size:12px;color:var(--ink-faint);padding-bottom:8px;"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>Ringkasan Alokasi Waktu <span class="badge" id="protaCount">0 data</span></h2>
+        </div>
+        <div id="protaSummaryWrap" style="padding:8px 20px 20px;"></div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head"><h2>Peta Jalan Semester Ganjil</h2></div>
+        <div id="protaRoadmapGanjil" style="padding:8px 20px 20px;overflow-x:auto;"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head"><h2>Peta Jalan Semester Genap</h2></div>
+        <div id="protaRoadmapGenap" style="padding:8px 20px 20px;overflow-x:auto;"></div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageProsem" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M6.5 13.5l3 3 6-6"/></svg>
+          </div>
+          <div>
+            <h1>Prosem</h1>
+            <div class="sub">Program Semester &middot; Alokasi Waktu &amp; Jadwal Mingguan</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;">
+          <div class="field select-wrap" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Kelas</label>
+            <select id="prosemKelas" onchange="onProsemFilterChange()"></select>
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:180px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Mapel</label>
+            <select id="prosemMapel" onchange="onProsemFilterChange()"></select>
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Semester</label>
+            <select id="prosemSemester" onchange="onProsemFilterChange()">
+              <option value="Ganjil">Semester Ganjil</option>
+              <option value="Genap">Semester Genap</option>
+            </select>
+          </div>
+          <div id="prosemMingguInfo" style="font-size:12px;color:var(--ink-faint);padding-bottom:8px;"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>Kalender Semester</h2>
+        </div>
+        <div style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;">
+          <div class="field" style="margin:0;min-width:160px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Tanggal Mulai Semester</label>
+            <input type="date" id="prosemTglMulai" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+          </div>
+          <div class="field" style="margin:0;min-width:160px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Tanggal Selesai Semester</label>
+            <input type="date" id="prosemTglSelesai" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+          </div>
+          <div class="field" style="margin:0;min-width:130px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Jumlah Minggu</label>
+            <input type="number" id="prosemJumlahMinggu" min="1" max="30" value="18" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+          </div>
+          <button type="button" class="btn primary" style="padding:0 16px;height:36px;" onclick="saveProsemConfig()">💾 Simpan Kalender</button>
+          <span id="prosemConfigSavedMsg" style="font-size:12px;color:var(--green);display:none;">✓ Tersimpan.</span>
+          <div style="font-size:11.5px;color:var(--ink-faint);width:100%;">Kosongkan tanggal untuk memakai standar 18 minggu (jadwal minggu ke-1 s/d ke-18) tanpa tanggal kalender.</div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>Capaian &amp; Tujuan Pembelajaran <span class="badge" id="prosemCount">0 data</span></h2>
+        </div>
+        <div id="prosemListWrap" style="padding:8px 20px 20px;"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Peta Jalan Pembelajaran <span class="badge mono" id="prosemMingguSekarangBadge" style="background:var(--cyan-bg);color:var(--cyan-dark);"></span></h2>
+        </div>
+        <div id="prosemRoadmapWrap" style="padding:8px 20px 20px;overflow-x:auto;"></div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageRpp" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><path d="M9 7h7M9 11h7"/></svg>
+          </div>
+          <div>
+            <h1>RPP/ Modul Ajar</h1>
+            <div class="sub">Unggah dan kelola dokumen RPP atau Modul Ajar</div>
+          </div>
+        </div>
+        <div class="export-group">
+          <button class="btn primary" onclick="toggleRppForm()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 17v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+            Upload Dokumen
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card" id="rppFormWrap" style="display:none;margin-bottom:18px;">
+        <div class="table-head">
+          <h2>Upload RPP/ Modul Ajar</h2>
+        </div>
+        <div style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;">
+          <div class="field" style="margin:0;min-width:220px;flex:1;">
+            <label style="font-size:11px;color:var(--ink-faint);">Judul Dokumen</label>
+            <input type="text" id="rppJudul" placeholder="Contoh: RPP Digital Elektronika Bab 1" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Mapel</label>
+            <select id="rppMapel"></select>
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:140px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Jenis</label>
+            <select id="rppJenis" style="height:36px;">
+              <option>RPP</option>
+              <option>Modul Ajar</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;min-width:220px;">
+            <label style="font-size:11px;color:var(--ink-faint);">File (PDF/Word/PPT)</label>
+            <input type="file" id="rppFile" accept=".pdf,.doc,.docx,.ppt,.pptx" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:6px 10px;font-size:12.5px;width:100%;">
+          </div>
+          <button class="btn primary" style="padding:0 16px;height:36px;" onclick="uploadRpp()">Simpan</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Dokumen Terunggah <span class="badge" id="rppCount">0 dokumen</span></h2>
+        </div>
+        <div id="rppListWrap" style="padding:8px 20px 20px;"></div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageBahanAjar" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/><path d="M9.5 9l4 2.5-4 2.5z"/></svg>
+          </div>
+          <div>
+            <h1>Bahan Ajar</h1>
+            <div class="sub">Unggah dan kelola Bahan Ajar &middot; ditampilkan sebagai slideshow</div>
+          </div>
+        </div>
+        <div class="export-group">
+          <button class="btn primary" onclick="toggleBahanAjarForm()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 17v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+            Upload Dokumen
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card" id="bahanAjarFormWrap" style="display:none;margin-bottom:18px;">
+        <div class="table-head">
+          <h2>Upload Bahan Ajar</h2>
+        </div>
+        <div style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;">
+          <div class="field" style="margin:0;min-width:220px;flex:1;">
+            <label style="font-size:11px;color:var(--ink-faint);">Judul Bahan Ajar</label>
+            <input type="text" id="bahanAjarJudul" placeholder="Contoh: Bahan Ajar Digital Elektronika Bab 1" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Mapel</label>
+            <select id="bahanAjarMapel"></select>
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:140px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Jenis</label>
+            <select id="bahanAjarJenis" style="height:36px;">
+              <option>Materi Presentasi</option>
+              <option>Modul Bacaan</option>
+              <option>Ringkasan Materi</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;min-width:220px;">
+            <label style="font-size:11px;color:var(--ink-faint);">File (PDF/PPT/Word/Gambar)</label>
+            <input type="file" id="bahanAjarFile" accept=".pdf,.ppt,.pptx,.doc,.docx,.jpg,.jpeg,.png" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:6px 10px;font-size:12.5px;width:100%;">
+          </div>
+          <button class="btn primary" style="padding:0 16px;height:36px;" onclick="uploadBahanAjar()">Simpan</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Bahan Ajar Terunggah <span class="badge" id="bahanAjarCount">0 dokumen</span></h2>
+        </div>
+        <div id="bahanAjarListWrap" style="padding:8px 20px 20px;"></div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageLkpd" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><path d="M9 7h7M9 11h7M9 15h4"/></svg>
+          </div>
+          <div>
+            <h1>LKPD</h1>
+            <div class="sub">Unggah dan kelola Lembar Kerja Peserta Didik</div>
+          </div>
+        </div>
+        <div class="export-group">
+          <button class="btn primary" onclick="toggleLkpdForm()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 17v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+            Upload Dokumen
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card" id="lkpdFormWrap" style="display:none;margin-bottom:18px;">
+        <div class="table-head">
+          <h2>Upload LKPD</h2>
+        </div>
+        <div style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;">
+          <div class="field" style="margin:0;min-width:220px;flex:1;">
+            <label style="font-size:11px;color:var(--ink-faint);">Judul Dokumen</label>
+            <input type="text" id="lkpdJudul" placeholder="Contoh: LKPD Digital Elektronika Bab 1" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Mapel</label>
+            <select id="lkpdMapel"></select>
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:140px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Jenis</label>
+            <select id="lkpdJenis" style="height:36px;">
+              <option>LKPD</option>
+              <option>Lembar Kerja Praktik</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;min-width:220px;">
+            <label style="font-size:11px;color:var(--ink-faint);">File (PDF/Word/PPT)</label>
+            <input type="file" id="lkpdFile" accept=".pdf,.doc,.docx,.ppt,.pptx" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:6px 10px;font-size:12.5px;width:100%;">
+          </div>
+          <button class="btn primary" style="padding:0 16px;height:36px;" onclick="uploadLkpd()">Simpan</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Dokumen Terunggah <span class="badge" id="lkpdCount">0 dokumen</span></h2>
+        </div>
+        <div id="lkpdListWrap" style="padding:8px 20px 20px;"></div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageAsesmen" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <div>
+            <h1>Assesmen dan Refleksi</h1>
+            <div class="sub">Unggah dan kelola dokumen Assesmen dan Refleksi Pembelajaran</div>
+          </div>
+        </div>
+        <div class="export-group">
+          <button class="btn primary" onclick="toggleAsesmenForm()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 17v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+            Upload Dokumen
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card" id="asesmenFormWrap" style="display:none;margin-bottom:18px;">
+        <div class="table-head">
+          <h2>Upload Assesmen/ Refleksi</h2>
+        </div>
+        <div style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;">
+          <div class="field" style="margin:0;min-width:220px;flex:1;">
+            <label style="font-size:11px;color:var(--ink-faint);">Judul Dokumen</label>
+            <input type="text" id="asesmenJudul" placeholder="Contoh: Assesmen Sumatif Bab 1" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Mapel</label>
+            <select id="asesmenMapel"></select>
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Jenis</label>
+            <select id="asesmenJenis" style="height:36px;">
+              <option>Assesmen Formatif</option>
+              <option>Assesmen Sumatif</option>
+              <option>Refleksi Guru</option>
+              <option>Refleksi Siswa</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;min-width:220px;">
+            <label style="font-size:11px;color:var(--ink-faint);">File (PDF/Word/PPT)</label>
+            <input type="file" id="asesmenFile" accept=".pdf,.doc,.docx,.ppt,.pptx" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:6px 10px;font-size:12.5px;width:100%;">
+          </div>
+          <button class="btn primary" style="padding:0 16px;height:36px;" onclick="uploadAsesmen()">Simpan</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Dokumen Terunggah <span class="badge" id="asesmenCount">0 dokumen</span></h2>
+        </div>
+        <div id="asesmenListWrap" style="padding:8px 20px 20px;"></div>
+      </div>
+
+      <div class="panel-card" style="margin-top:18px;">
+        <div class="table-head">
+          <h2>🧠 Lembar Refleksi Metakognitif <span class="badge">Evaluasi Proses Berpikir</span></h2>
+          <button class="btn primary" style="padding:0 16px;height:34px;" onclick="cetakLembarMetakognitif()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+            Cetak / Unduh
+          </button>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">
+            Lembar refleksi ini membantu siswa mengevaluasi proses berpikirnya sendiri setelah mengerjakan tugas atau proyek. Klik "Cetak / Unduh" untuk membuka versi siap cetak yang bisa diisi tulisan tangan oleh siswa.
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="metakogBagianGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-top:18px;margin-bottom:18px;">
+        <div class="table-head">
+          <h2>📚 Konsep Penilaian <span class="badge">Referensi Teori Asesmen</span></h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;">
+            Penilaian adalah proses pengumpulan dan pengolahan informasi untuk mengukur pencapaian hasil belajar peserta didik. Referensi berikut merangkum prinsip, fungsi, tujuan, jenis, dan pendekatan penilaian sesuai Kurikulum 2013.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>⚖️ 12 Prinsip Penilaian</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;" id="konsepPrinsipGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🎯 Fungsi &amp; Tujuan Penilaian</h2>
+        </div>
+        <div style="padding:0 20px 20px;display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div>
+            <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:8px;">Fungsi Penilaian</div>
+            <ol id="konsepFungsiList" style="margin:0;padding-left:18px;font-size:12.5px;color:var(--ink-soft);line-height:1.7;"></ol>
+          </div>
+          <div>
+            <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:8px;">Tujuan Penilaian</div>
+            <ol id="konsepTujuanList" style="margin:0;padding-left:18px;font-size:12.5px;color:var(--ink-soft);line-height:1.7;"></ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🧭 Pendekatan Penilaian</h2>
+        </div>
+        <div style="padding:0 20px 20px;overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+            <thead>
+              <tr style="background:var(--board);">
+                <th style="text-align:left;padding:8px 10px;border:1px solid var(--line);">Pendekatan</th>
+                <th style="text-align:left;padding:8px 10px;border:1px solid var(--line);">Waktu Pelaksanaan</th>
+                <th style="text-align:left;padding:8px 10px;border:1px solid var(--line);">Contoh</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:8px 10px;border:1px solid var(--line);font-weight:600;">Assessment <i>of</i> Learning</td>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Dilaksanakan setelah proses pembelajaran selesai</td>
+                <td style="padding:8px 10px;border:1px solid var(--line);">UAS, Ujian Sekolah, UN/ANBK, UTS/PTS (bentuk sumatif)</td>
+              </tr>
+              <tr style="background:var(--board);">
+                <td style="padding:8px 10px;border:1px solid var(--line);font-weight:600;">Assessment <i>for</i> Learning</td>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Dilakukan selama proses pembelajaran berlangsung</td>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Tugas kelas, presentasi, kuis (bentuk formatif)</td>
+              </tr>
+              <tr>
+                <td style="padding:8px 10px;border:1px solid var(--line);font-weight:600;">Assessment <i>as</i> Learning</td>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Dilaksanakan selama proses pembelajaran, melibatkan peserta didik aktif</td>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Penilaian diri sendiri (self assessment), penilaian antar teman (peer assessment)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🗂️ Jenis Penilaian Berdasarkan Tujuan</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="konsepJenisTujuanGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🔄 Penilaian Formatif vs Sumatif</h2>
+        </div>
+        <div style="padding:0 20px 20px;overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+            <thead>
+              <tr style="background:var(--board);">
+                <th style="text-align:left;padding:8px 10px;border:1px solid var(--line);width:50%;">Penilaian Formatif</th>
+                <th style="text-align:left;padding:8px 10px;border:1px solid var(--line);width:50%;">Penilaian Sumatif</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Dilakukan saat proses pembelajaran unit/bab/kompetensi berlangsung</td>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Dilakukan pada akhir pembelajaran unit/bab/kompetensi</td>
+              </tr>
+              <tr style="background:var(--board);">
+                <td style="padding:8px 10px;border:1px solid var(--line);">Mengetahui perkembangan penguasaan peserta didik terhadap materi yang sedang dipelajari</td>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Mengetahui pencapaian belajar peserta didik dari pembelajaran yang sudah berakhir</td>
+              </tr>
+              <tr>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Hasil dipakai untuk memperbaiki proses pembelajaran yang sedang berjalan</td>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Hasil menjadi bukti mengenai apa yang dikuasai peserta didik</td>
+              </tr>
+              <tr style="background:var(--board);">
+                <td style="padding:8px 10px;border:1px solid var(--line);">Tidak dipakai untuk menentukan nilai rapor</td>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Digunakan untuk menentukan nilai rapor, naik/tinggal kelas, dan lulus/tidak lulus</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🧩 Jenis Penilaian Berdasarkan Sasaran</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;" id="konsepJenisSasaranGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🧾 Ranah Penilaian (Sikap, Pengetahuan, Keterampilan)</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+              <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px;">🙌 Penilaian Sikap</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">Mencakup sikap spiritual dan sosial, dilakukan lewat <b>observasi/jurnal</b>, <b>penilaian diri</b>, dan <b>penilaian antar teman</b>. Dilaksanakan oleh guru mapel, guru BK, dan wali kelas, lalu dirumuskan wali kelas menjadi deskripsi capaian sikap per semester.</div>
+            </div>
+            <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+              <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px;">🧠 Penilaian Pengetahuan</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;margin-bottom:8px;">Mengacu pada dimensi pengetahuan Taksonomi Bloom: <b>Faktual</b> (terminologi, simbol), <b>Konseptual</b> (rumus, teori, hubungan antar elemen), <b>Prosedural</b> (metode, algoritma, praktik), dan <b>Metakognitif</b> (kesadaran cara belajar sendiri). Teknik penilaiannya berupa tes tertulis, tes lisan, dan penugasan.</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <span class="mapel-tag">Mengingat</span>
+                <span class="mapel-tag">Memahami</span>
+                <span class="mapel-tag">Menerapkan</span>
+                <span class="mapel-tag">Menganalisis</span>
+                <span class="mapel-tag">Menilai</span>
+                <span class="mapel-tag">Mengkreasi</span>
+              </div>
+            </div>
+            <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+              <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px;">🛠️ Penilaian Keterampilan</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">Menilai kemampuan peserta didik menerapkan pengetahuan dalam melakukan tugas tertentu di berbagai konteks, sesuai indikator pencapaian kompetensi (IPK).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>📐 Acuan Evaluasi: PAN, PAP &amp; KKM</h2>
+        </div>
+        <div style="padding:0 20px 20px;overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:16px;">
+            <thead>
+              <tr style="background:var(--board);">
+                <th style="text-align:left;padding:8px 10px;border:1px solid var(--line);width:50%;">Penilaian Acuan Norma (PAN)</th>
+                <th style="text-align:left;padding:8px 10px;border:1px solid var(--line);width:50%;">Penilaian Acuan Patokan (PAP)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Membandingkan kemampuan seseorang dengan kelompok, bersifat relatif</td>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Membandingkan kemampuan seseorang dengan kriteria khusus, bersifat mutlak</td>
+              </tr>
+              <tr style="background:var(--board);">
+                <td style="padding:8px 10px;border:1px solid var(--line);">Biasanya digunakan untuk seleksi, di akhir unit pembelajaran</td>
+                <td style="padding:8px 10px;border:1px solid var(--line);">Hasil berupa tuntas/tidak tuntas, lulus/tidak lulus sesuai kriteria</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">
+            <b>KKM (Kriteria Ketuntasan Minimal)</b> ditetapkan satuan pendidikan mengacu pada SKL, dengan mempertimbangkan 3 aspek: <b>karakteristik peserta didik (intake)</b>, <b>karakteristik mata pelajaran (kompleksitas)</b>, dan <b>kondisi satuan pendidikan</b>. KKM ditetapkan sebelum tahun ajaran dimulai dan menjadi dasar pelaksanaan program remedial maupun pengayaan.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🎯 TP, IKTP &amp; KKTP <span class="badge">Kurikulum Merdeka</span></h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">
+            Dalam Kurikulum Merdeka, TP, IKTP, dan KKTP adalah komponen yang saling berkaitan dalam merancang pembelajaran dan asesmen di kelas.
+          </div>
+          <div style="overflow-x:auto;margin-bottom:16px;">
+            <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+              <thead>
+                <tr style="background:var(--board);">
+                  <th style="text-align:left;padding:8px 10px;border:1px solid var(--line);">Komponen</th>
+                  <th style="text-align:left;padding:8px 10px;border:1px solid var(--line);">Kepanjangan</th>
+                  <th style="text-align:left;padding:8px 10px;border:1px solid var(--line);">Sifat &amp; Peran Utama</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="padding:8px 10px;border:1px solid var(--line);font-weight:600;">TP</td>
+                  <td style="padding:8px 10px;border:1px solid var(--line);">Tujuan Pembelajaran</td>
+                  <td style="padding:8px 10px;border:1px solid var(--line);">Pernyataan umum tentang kompetensi dan konten materi yang harus dikuasai siswa dalam satu atau lebih kegiatan pembelajaran.</td>
+                </tr>
+                <tr style="background:var(--board);">
+                  <td style="padding:8px 10px;border:1px solid var(--line);font-weight:600;">IKTP</td>
+                  <td style="padding:8px 10px;border:1px solid var(--line);">Indikator Ketercapaian Tujuan Pembelajaran</td>
+                  <td style="padding:8px 10px;border:1px solid var(--line);">Deskripsi spesifik/bukti konkret kemampuan yang harus ditunjukkan siswa sebagai tanda telah mencapai TP.</td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 10px;border:1px solid var(--line);font-weight:600;">KKTP</td>
+                  <td style="padding:8px 10px;border:1px solid var(--line);">Kriteria Ketercapaian Tujuan Pembelajaran</td>
+                  <td style="padding:8px 10px;border:1px solid var(--line);">Standar/tolok ukur guru untuk menentukan ketuntasan TP (berfungsi menggantikan KKM).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+              <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px;">1️⃣ TP (Tujuan Pembelajaran)</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">Diturunkan langsung dari Capaian Pembelajaran (CP). Rumusannya masih bersifat umum, mencakup <b>kompetensi</b> (kemampuan siswa) dan <b>lingkup materi</b> (konten).<br><i>Contoh: "Peserta didik mampu memahami ketentuan jual beli dalam Islam."</i></div>
+            </div>
+            <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+              <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px;">2️⃣ IKTP (Indikator Ketercapaian Tujuan Pembelajaran)</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">Karena TP masih umum, guru menjabarkannya menjadi indikator yang lebih detail dan dapat diukur secara konkret saat menyusun modul ajar/RPP.<br><i>Contoh: "Siswa dapat menjelaskan pengertian dan hukum jual beli." / "Siswa dapat menyebutkan rukun dan syarat jual beli."</i></div>
+            </div>
+            <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+              <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:8px;">3️⃣ KKTP (Kriteria Ketercapaian Tujuan Pembelajaran)</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;margin-bottom:10px;">Instrumen/kriteria yang ditetapkan guru untuk menilai performa siswa berdasarkan IKTP, membantu menentukan tindak lanjut (siapa yang sudah mahir, siapa yang masih butuh remedial/intervensi). Disusun dengan salah satu dari 3 pendekatan berikut:</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <span class="mapel-tag">Deskripsi Kriteria (cth: Memadai / Tidak Memadai)</span>
+                <span class="mapel-tag">Rubrik Penilaian (Baru Berkembang → Layak → Cakap → Mahir)</span>
+                <span class="mapel-tag">Skala Interval Nilai (cth: 0&ndash;40 bimbingan, 41&ndash;70 remedial)</span>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;margin-top:14px;padding:12px 14px;background:var(--cyan-bg);border-radius:10px;">
+            Secara sederhana: <b>TP</b> adalah apa yang mau dicapai, <b>IKTP</b> adalah bukti-bukti konkret pencapaiannya, dan <b>KKTP</b> adalah alat/rubrik guru untuk menakar sejauh mana bukti tersebut sudah terpenuhi.
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+
+      <div class="content-page" id="pageMedia" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/><path d="M9.5 9l4 2.5-4 2.5z"/></svg>
+          </div>
+          <div>
+            <h1>Media Pembelajaran</h1>
+            <div class="sub">Unggah dan kelola media pembelajaran (gambar, video, presentasi, dokumen)</div>
+          </div>
+        </div>
+        <div class="export-group">
+          <button class="btn primary" onclick="toggleMediaForm()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 17v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+            Upload Media
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card" id="mediaFormWrap" style="display:none;margin-bottom:18px;">
+        <div class="table-head">
+          <h2>Upload Media Pembelajaran</h2>
+        </div>
+        <div style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;">
+          <div class="field" style="margin:0;min-width:220px;flex:1;">
+            <label style="font-size:11px;color:var(--ink-faint);">Judul Media</label>
+            <input type="text" id="mediaJudul" placeholder="Contoh: Video Simulasi Rangkaian Digital" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Mapel</label>
+            <select id="mediaMapel"></select>
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Jenis</label>
+            <select id="mediaJenis" style="height:36px;">
+              <option>Video</option>
+              <option>Gambar/Infografis</option>
+              <option>Presentasi</option>
+              <option>Audio</option>
+              <option>Dokumen Lain</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;min-width:220px;">
+            <label style="font-size:11px;color:var(--ink-faint);">File (Gambar/Video/PDF/PPT)</label>
+            <input type="file" id="mediaFile" accept=".pdf,.html,.htm,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.mp4,.mp3,.webm" style="height:36px;border-radius:8px;border:1px solid var(--line);padding:6px 10px;font-size:12.5px;width:100%;">
+          </div>
+          <button class="btn primary" style="padding:0 16px;height:36px;" onclick="uploadMedia()">Simpan</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Media Terunggah <span class="badge" id="mediaCount">0 media</span></h2>
+        </div>
+        <div id="mediaListWrap" style="padding:8px 20px 20px;"></div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageSintaks" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 6l6 6-6 6"/><path d="M4 6h1M4 12h1M4 18h1"/></svg>
+          </div>
+          <div>
+            <h1>Sintaks Pembelajaran</h1>
+            <div class="sub">Pilih model pembelajaran untuk melihat langkah-langkah sintaksnya</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;">
+          <div class="field select-wrap" style="margin:0;min-width:260px;flex:1;">
+            <label style="font-size:11px;color:var(--ink-faint);">Model Pembelajaran</label>
+            <select id="sintaksModel" onchange="onSintaksModelChange()"></select>
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Kelas</label>
+            <select id="sintaksKelas" onchange="onSintaksKelasChange()"></select>
+          </div>
+          <div class="field select-wrap" style="margin:0;min-width:150px;">
+            <label style="font-size:11px;color:var(--ink-faint);">Hari</label>
+            <select id="sintaksHari" onchange="onSintaksHariChange()">
+              <option value="">Pilih hari</option>
+              <option>Senin</option>
+              <option>Selasa</option>
+              <option>Rabu</option>
+              <option>Kamis</option>
+              <option>Jumat</option>
+              <option>Sabtu</option>
+              <option>Minggu</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;" id="sintaksMindmapCard">
+        <div class="table-head">
+          <h2>🧠 Mindmap Sintaks <span class="badge" id="smmBadge">0 cabang</span></h2>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="btn" style="padding:0 14px;height:30px;font-size:12px;" onclick="smmReplay()">▶ Putar satu per satu</button>
+            <button type="button" class="btn" id="smmToggleBtn" style="padding:0 14px;height:30px;font-size:12px;" onclick="smmToggle()">▾ Sembunyikan</button>
+          </div>
+        </div>
+        <div id="smmBody" style="padding:6px 20px 16px;">
+          <div id="sintaksMindmap"></div>
+          <div class="sub" style="font-size:11.5px;color:var(--ink-faint);margin-top:6px;">Ikuti nomor searah jarum jam. Klik sebuah cabang untuk menuju langkahnya di bawah. Cabang bertanda <b style="color:var(--green);">● Aktif</b> adalah langkah yang sedang diaktifkan, jam tampil bila sudah diisi.</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div id="sintaksLoadErrBanner" style="display:none;padding:10px 20px;background:#fef2f2;color:#dc2626;font-size:12.5px;font-weight:600;border-bottom:1px solid #fecaca;"></div>
+        <div class="table-head">
+          <h2 id="sintaksTitle">Model Pembelajaran</h2>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge" id="sintaksBadge">0 langkah</span>
+            <button type="button" class="btn" id="sintaksLihatBtn" style="padding:0 14px;height:30px;font-size:12px;" onclick="toggleLihatJadwalPanel()">👁️ Lihat Jadwal</button>
+            <button type="button" class="btn" id="sintaksSalinBtn" style="padding:0 14px;height:30px;font-size:12px;" onclick="toggleSalinJadwalPanel()">📋 Salin Jadwal</button>
+            <button type="button" class="btn primary" id="sintaksAktifkanSemuaBtn" style="padding:0 14px;height:30px;font-size:12px;" onclick="toggleSemuaSintaksAktif()">Aktifkan Semua</button>
+            <span id="sintaksSaveMsg" style="font-size:11.5px;font-weight:600;display:none;"></span>
+          </div>
+        </div>
+        <div id="sintaksLihatPanel" style="display:none;padding:14px 20px;border-bottom:1px solid var(--line-soft);background:var(--board);max-height:420px;overflow:auto;"></div>
+        <div id="sintaksSalinPanel" style="display:none;padding:14px 20px;border-bottom:1px solid var(--line-soft);background:var(--board);"></div>
+        <div id="sintaksWrap" style="padding:8px 20px 20px;"></div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageMendalam" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+          </div>
+          <div>
+            <h1>Pembelajaran Mendalam</h1>
+            <div class="sub">Halaman ini masih dalam pengembangan</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🎯 8 Dimensi Profil Lulusan</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">
+            Komponen ini berfokus pada pembentukan karakter dan kompetensi utuh yang harus dimiliki oleh setiap siswa setelah menyelesaikan masa pendidikannya.
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;" id="mendalamDimensiGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>3 Prinsip Pembelajaran Mendalam</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">
+            Tiga fondasi utama yang mendasari bagaimana aktivitas belajar di kelas seharusnya dirancang dan dirasakan oleh siswa.
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="mendalamPrinsipGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>3 Pengalaman Belajar</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">
+            Proses bertahap yang wajib dilalui siswa agar mampu menguasai kompetensi hingga ke tingkat yang paling mendalam.
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="mendalamPengalamanGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>4 Kerangka Pembelajaran Mendalam</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">
+            Aspek pendukung atau pilar ekosistem yang wajib disiapkan oleh guru dan sekolah demi keberhasilan implementasi program.
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;" id="mendalamKerangkaGrid"></div>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageLink" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 13a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.07 0L4.1 13.83a5 5 0 007.07 7.07l1.5-1.5"/></svg>
+          </div>
+          <div>
+            <h1>Link</h1>
+            <div class="sub">Kumpulan tautan referensi</div>
+          </div>
+        </div>
+        <div class="export-group">
+          <button class="btn primary" onclick="toggleLinkForm()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 17v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+            Tambah Link
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card" id="linkFormWrap" style="display:none;margin-bottom:18px;">
+        <div class="table-head">
+          <h2 id="linkFormTitle">Tambah Link</h2>
+        </div>
+        <div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px;">
+          <div class="field" style="margin:0;">
+            <label style="font-size:11px;color:var(--ink-faint);">Judul</label>
+            <input type="text" id="linkJudul" placeholder="Judul link..." style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+          </div>
+          <div class="field" style="margin:0;">
+            <label style="font-size:11px;color:var(--ink-faint);">URL</label>
+            <input type="url" id="linkUrl" placeholder="https://..." style="height:36px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:100%;">
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="btn primary" style="padding:0 16px;height:36px;" onclick="saveLinkEntry()">💾 Simpan</button>
+            <button type="button" class="btn" style="padding:0 16px;height:36px;" onclick="toggleLinkForm()">Batal</button>
+            <span id="linkSavedMsg" style="font-size:12px;color:var(--green);display:none;">✓ Tersimpan.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>Daftar Link <span class="badge" id="linkCount">0 data</span></h2>
+        </div>
+        <div style="padding:16px 20px 20px;" id="linkListWrap"></div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageSistemBerfikir" style="display:none;">
+      <div class="page-head">
+        <div class="page-title">
+          <div class="sq">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="6" r="2.2"/><circle cx="6" cy="17" r="2.2"/><circle cx="18" cy="17" r="2.2"/><path d="M12 8.2v3M10.2 13.8L7.6 15.2M13.8 13.8l2.6 1.4"/></svg>
+          </div>
+          <div>
+            <h1>Sistem Berfikir</h1>
+            <div class="sub">Struktur, Mekanisme, dan Kedalaman Berpikir Manusia</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🌐 Mekanisme vs Metode Berpikir</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;">
+            Kerancuan terbesar dalam ilmu kognitif adalah mencampuradukkan antara <b>Mekanisme Otak</b> (bagaimana otak memproses) dengan <b>Metode Berpikir</b> (apa yang dipikirkan/pendekatan masalah). Dua bagian berikut memisahkan keduanya secara jelas.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🧠 Mekanisme Kerja Otak (Daniel Kahneman)</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">
+            Model biologis/kognitif tentang kecepatan dan usaha mental manusia saat menerima stimulus — Systems 1 &amp; 2.
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;" id="sbfKahnemanGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🛠️ Metode Berpikir / Pendekatan Masalah</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">
+            Enam pendekatan utama yang dipakai otak (khususnya Sistem 2) untuk memecahkan masalah secara sadar dan terstruktur.
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="sbfMetodeGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🧠 Bedah Mendalam Metakognisi (Sistem Metakognitif Marzano)</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;">
+            Metakognisi adalah kemampuan "berpikir tentang cara kita berpikir." Pada tingkat ini, seseorang bertindak sebagai <b>pengawas eksekutif</b> atas pikirannya sendiri demi memantau, mengevaluasi, dan mengatur proses kognitif secara sadar.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>📋 4 Syarat &amp; Indikator Perilaku Metakognisi Tinggi</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;" id="sbfSyaratGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>📊 Indikator dalam Lembar Refleksi Metakognitif</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">
+            Kemampuan metakognisi dapat dipancing keluar secara nyata melalui instrumen pertanyaan reflektif pasca-belajar, seperti pada <a href="#" onclick="switchTo('asesmen');return false;" style="color:var(--blue);text-decoration:underline;">Lembar Refleksi Metakognitif</a>:
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+              <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px;">🔻 Metakognisi Rendah</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">Memberikan jawaban normatif, pendek, dan menutup diri. Contoh: <i>"Tugasnya mudah," "Tidak ada kesulitan," "Strateginya hanya membaca."</i> Otak belum mampu melihat ke dalam proses berpikir sendiri.</div>
+            </div>
+            <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+              <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px;">🔺 Metakognisi Tinggi</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">Memberikan jawaban deskriptif dan spesifik mengenai hambatan kognitif internalnya. Contoh: <i>"Saya menyadari sempat terjebak asumsi awal di variabel A, lalu saya sengaja menggambar ulang bagan sebab-akibat untuk memaksa otak saya melihat hubungan variabel B dan C."</i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🏛️ Taksonomi Bloom (Revisi Anderson &amp; Krathwohl)</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">
+            Sistem klasifikasi hierarkis untuk mengukur kedalaman penguasaan kompetensi dan kualitas berpikir dalam pembelajaran.
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="sbfBloomGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🎯 Taksonomi Marzano (The New Taxonomy)</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="sbfMarzanoGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>📊 Taksonomi SOLO (Biggs &amp; Collis)</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">
+            Lima tingkatan kualitas jawaban/respon peserta didik, dari yang paling dangkal hingga paling mendalam.
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="sbfSoloGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div class="table-head">
+          <h2>🎨 Taksonomi Fink (Significant Learning)</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:14px;">
+            Model <b>non-hierarkis (interaktif)</b> yang menilai perubahan hidup bermakna pasca-belajar melalui 6 dimensi berikut, yang saling memengaruhi satu sama lain (bukan berjenjang):
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <span class="mapel-tag">Pengetahuan Dasar</span>
+            <span class="mapel-tag">Penerapan</span>
+            <span class="mapel-tag">Integrasi</span>
+            <span class="mapel-tag">Dimensi Manusia</span>
+            <span class="mapel-tag">Kepedulian / Nilai</span>
+            <span class="mapel-tag">Cara Belajar Mandiri</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;" id="sbfSkillPanel">
+        <div class="table-head">
+          <h2>🧱 Lapisan Skill: Fundamental sebagai Fondasi <span class="badge">Kerangka Skill World Bank (2023)</span></h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div class="sbf-quote">Fundamental skills jadi <em>fondasi</em> buat skill tingkat lanjut.</div>
+          <div class="sbf-viz">
+            <div class="sbf-svgwrap">
+              <div class="sbf-axis">Makin tinggi &rarr; makin spesifik</div>
+              <svg viewBox="0 0 560 330" width="100%" role="img" aria-label="Diagram lapisan skill: fundamental skills di dasar, lalu socio-emotional, higher-order cognitive, dan specialized skills" style="display:block;">
+                <defs>
+                  <linearGradient id="sbfG1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--cyan-dark)"/><stop offset="1" style="stop-color:var(--cyan)"/></linearGradient>
+                  <linearGradient id="sbfG2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:#23996A"/><stop offset="1" style="stop-color:var(--green)"/></linearGradient>
+                  <linearGradient id="sbfG3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:#2F6DC0"/><stop offset="1" style="stop-color:var(--blue)"/></linearGradient>
+                  <linearGradient id="sbfG4" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:#C48612"/><stop offset="1" style="stop-color:#EDB544"/></linearGradient>
+                </defs>
+                <g stroke="var(--line)" stroke-width="1" stroke-dasharray="3 5" opacity=".9">
+                  <line x1="10" y1="300" x2="550" y2="300"/>
+                </g>
+                <g stroke="#fff" stroke-width="2" stroke-linejoin="round">
+                  <path class="sbf-layer" data-i="1" onclick="sbfSkillSelect(1)" onmouseenter="sbfSkillSelect(1)" d="M10,300 L10,288 Q270,278 540,225 L540,300 Z" fill="url(#sbfG1)"/>
+                  <path class="sbf-layer" data-i="2" onclick="sbfSkillSelect(2)" onmouseenter="sbfSkillSelect(2)" d="M10,288 Q270,278 540,225 L540,160 Q270,258 10,284 Z" fill="url(#sbfG2)"/>
+                  <path class="sbf-layer" data-i="3" onclick="sbfSkillSelect(3)" onmouseenter="sbfSkillSelect(3)" d="M10,284 Q270,258 540,160 L540,90 Q270,232 10,280 Z" fill="url(#sbfG3)"/>
+                  <path class="sbf-layer" data-i="4" onclick="sbfSkillSelect(4)" onmouseenter="sbfSkillSelect(4)" d="M10,280 Q270,232 540,90 L540,15 Q290,190 10,276 Z" fill="url(#sbfG4)"/>
+                </g>
+                <text x="250" y="294" font-size="11" font-weight="800" letter-spacing="3" fill="#fff" opacity=".9" style="pointer-events:none;font-family:'Space Grotesk',sans-serif;">FONDASI</text>
+                <g font-family="'Space Grotesk',sans-serif" font-weight="700" font-size="15" text-anchor="middle">
+                  <g class="sbf-badge" data-i="1"><circle cx="482" cy="268" r="15" fill="#fff"/><text x="482" y="273.5" fill="var(--cyan-dark)">1</text></g>
+                  <g class="sbf-badge" data-i="2"><circle cx="482" cy="202" r="15" fill="#fff"/><text x="482" y="207.5" fill="#23996A">2</text></g>
+                  <g class="sbf-badge" data-i="3"><circle cx="482" cy="132" r="15" fill="#fff"/><text x="482" y="137.5" fill="#2F6DC0">3</text></g>
+                  <g class="sbf-badge" data-i="4"><circle cx="488" cy="68" r="15" fill="#fff"/><text x="488" y="73.5" fill="#C48612">4</text></g>
+                </g>
+              </svg>
+              <div class="sbf-hint">Arahkan atau ketuk tiap lapisan untuk melihat penjelasannya</div>
+            </div>
+            <div class="sbf-side" id="sbfSkillLegend"></div>
+          </div>
+          <div class="sbf-detail" id="sbfSkillDetail"></div>
+          <div style="font-size:11.5px;color:var(--ink-faint);margin-top:10px;">Diadaptasi dari kerangka skill World Bank (2023).</div>
+          <div style="margin-top:12px;padding:14px 16px;border-radius:12px;background:var(--panel-2,rgba(0,0,0,0.03));font-size:12.5px;color:var(--ink-soft);line-height:1.6;"><b style="color:var(--ink);">Keterkaitan:</b> lapisan <b>Higher-order cognitive</b> sejalan dengan jenjang C4&ndash;C6 pada Taksonomi Bloom di atas, dan lapisan <b>Socio-emotional</b> beririsan dengan dimensi <i>Human Dimension</i> &amp; <i>Caring</i> pada Taksonomi Fink. Semakin tebal fondasi literasi dan numerasi, semakin tinggi lapisan di atasnya bisa tumbuh.</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>🔗 Benang Merah &amp; Hubungan Antar Teori</h2>
+        </div>
+        <div style="padding:0 20px 20px;display:flex;flex-direction:column;gap:14px;">
+          <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+            <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px;">1. Integrasi Metode Berpikir dalam Siklus Kognitif</div>
+            <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">Saat menghadapi masalah rumit, otak idealnya membedahnya dengan <b>Analytical Thinking</b> (C4 Bloom), menyaring asumsi palsunya dengan <b>Critical Thinking</b> (C5 Bloom), memformulasikan langkahnya secara sistematis lewat <b>Computational Thinking</b>, lalu melahirkan solusi inovatifnya menggunakan <b>Design Thinking</b> (C6 Bloom).</div>
+          </div>
+          <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+            <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px;">2. Peran Pengawas Kognitif (Sistem 2 &amp; Metakognisi)</div>
+            <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">Semua metode berpikir tingkat tinggi (Kritis, Analitis, Komputasional, Design Thinking) tidak bisa berjalan otomatis di <b>Sistem 1</b>. Semuanya membutuhkan usaha keras <b>Sistem 2</b> yang diawasi oleh <b>Sistem Metakognitif Marzano</b>, sehingga kualitas respon seseorang dapat merangkak naik dari <i>Multi-structural</i> yang dangkal menuju <i>Relational</i> dan <i>Extended Abstract</i> pada Taksonomi SOLO.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-head">
+          <h2>🧠 Kritik Neurosains Materialistik (dr. Ryu Hasan)</h2>
+        </div>
+        <div style="padding:0 20px 20px;">
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">Sebagai pakar bedah saraf dan pembicara neurosains, dr. Ryu Hasan menawarkan pendekatan yang radikal, berbasis evolusi, dan murni materialistik-biologis terhadap konsep-konsep berpikir di atas. Berikut poin-poin utama sudut pandangnya:</div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+              <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px;">1. Otak Sebagai "Komputer Biologis" Biner</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">Otak bekerja murni menggunakan algoritma elektrokimia, hormon, dan sinyal elektrik yang sifatnya biner. Pemisahan seperti <b>Sistem 1</b> (emosional) dan <b>Sistem 2</b> (rasional) dianggap penyederhanaan yang keliru, karena moralitas, rasionalitas, dan emosi sesungguhnya adalah produk dari sirkuit kimiawi yang sama, tersebar di seluruh jaringan otak.</div>
+            </div>
+            <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+              <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px;">2. Kritik Terhadap Istilah Psikologi Populer</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">Banyak teori psikologi modern masih berakar pada asumsi filosofis masa lalu, bukan fakta keras biologi saraf. Istilah seperti <b>Design Thinking</b>, <b>Analytical Thinking</b>, atau <b>Critical Thinking</b> dipandang sebagai konstruksi bahasa manusia atau strategi kultural saja, bukan modul bawaan lahir yang punya kompartemen fisik tersendiri di dalam kepala.</div>
+            </div>
+            <div style="padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);">
+              <div style="font-family:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:5px;">3. Otak Hanya Dirancang untuk Bertahan Hidup</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;">Otak manusia tidak dirancang untuk mencari kebenaran absolut, melainkan untuk bertahan hidup (<i>survival</i>) &mdash; mendeteksi pola dan bereaksi cepat demi keselamatan. Istilah-istilah metode berpikir yang rumit hanyalah cara manusia melabeli perilaku mereka sendiri setelah keputusan sesungguhnya sudah diambil oleh algoritma bawah sadar otak.</div>
+            </div>
+          </div>
+          <div style="margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--panel-2,rgba(0,0,0,0.03));font-size:12.5px;color:var(--ink-soft);line-height:1.6;"><b style="color:var(--ink);">Kesimpulan:</b> Penolakan dr. Ryu Hasan sejalan dengan kritik neurosains modern yang telah dibahas sebelumnya, namun disampaikan lebih blak-blakan. Baginya, jika sebuah konsep psikologi tidak memiliki bukti fisik berupa jalur saraf atau aktivitas hormonal yang spesifik dan terisolasi, maka konsep tersebut tidak bisa dianggap sebagai mekanisme kerja otak yang sesungguhnya.</div>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="content-page" id="pageProfil" style="display:none;">
+        <div class="page-head">
+          <div class="page-title">
+            <div class="sq">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg>
+            </div>
+            <div>
+              <h1>Profil</h1>
+              <div class="sub">Curriculum Vitae &middot; Data Diri Guru</div>
+            </div>
+          </div>
+          <div class="export-group">
+            <a class="btn primary" href="assets/cv-gurit-aditya-khrisna.jpg" download="CV_Gurit_Aditya_Khrisna.jpg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+              Unduh CV
+            </a>
+          </div>
+        </div>
+
+        <div class="panel-card" style="padding:20px;">
+          <img src="assets/cv-gurit-aditya-khrisna.jpg" alt="CV Gurit Aditya Khrisna" style="width:100%;height:auto;border-radius:8px;display:block;box-shadow:var(--shadow);" />
+        </div>
+        <div id="pgWrap">
+          <div id="pgBanner" style="display:none;margin-top:18px;padding:14px 18px;border-radius:14px;background:var(--amber-bg);color:#92400e;font-size:12.5px;line-height:1.6;border:1px solid #f3d9a4;">
+            <b>⚠ Tabel penyimpanan Sertifikat &amp; Poster belum ada di Supabase.</b> File yang Anda unggah tetap tampil dan sementara disimpan di <b>browser ini</b>; setelah tabel dibuat, file akan dipindahkan ke server otomatis.
+            <div style="margin-top:8px;"><button class="btn primary" style="height:30px;padding:0 14px;font-size:12px;" onclick="pgSalinSql()">📋 Salin SQL</button>
+            <button class="btn" style="height:30px;padding:0 14px;font-size:12px;" onclick="pgInit(true)">🔄 Cek Ulang</button>
+            <span id="pgCopyMsg" style="font-size:12px;margin-left:8px;"></span></div>
+          </div>
+
+          <div class="panel-card" style="margin-top:18px;" id="pgCard_sertifikat">
+            <div class="table-head">
+              <h2>🏅 Sertifikat <span class="badge" id="pgCount_sertifikat">0 file</span></h2>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="pgMsg_sertifikat" style="font-size:12px;"></span>
+                <div class="pg-seg"><button data-v="besar" onclick="pgMode('besar')">▭ Besar</button><button data-v="kotak" onclick="pgMode('kotak')">▦ Kotak</button></div>
+                <button class="btn primary" style="height:32px;padding:0 14px;font-size:12.5px;" onclick="pgPick('sertifikat')">＋ Upload Sertifikat</button>
+              </div>
+            </div>
+            <div class="pg-drop" id="pgDrop_sertifikat" onclick="pgPick('sertifikat')">Tarik &amp; lepas file di sini atau klik untuk memilih &middot; gambar (JPG/PNG/WebP) atau PDF, maks. 10 MB per file &middot; isinya langsung tampil penuh di bawah · <b>Galeri v4</b></div>
+            <input type="file" id="pgFile_sertifikat" accept="image/*,application/pdf" multiple style="display:none;">
+            <div class="pg-grid" id="pgGrid_sertifikat"></div>
+          </div>
+
+          <div class="panel-card" style="margin-top:18px;" id="pgCard_poster">
+            <div class="table-head">
+              <h2>🖼️ Poster <span class="badge" id="pgCount_poster">0 file</span></h2>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="pgMsg_poster" style="font-size:12px;"></span>
+                <div class="pg-seg"><button data-v="besar" onclick="pgMode('besar')">▭ Besar</button><button data-v="kotak" onclick="pgMode('kotak')">▦ Kotak</button></div>
+                <button class="btn primary" style="height:32px;padding:0 14px;font-size:12.5px;" onclick="pgPick('poster')">＋ Upload Poster</button>
+              </div>
+            </div>
+            <div class="pg-drop" id="pgDrop_poster" onclick="pgPick('poster')">Tarik &amp; lepas file di sini atau klik untuk memilih &middot; gambar (JPG/PNG/WebP) atau PDF, maks. 10 MB per file &middot; isinya langsung tampil penuh di bawah · <b>Galeri v4</b></div>
+            <input type="file" id="pgFile_poster" accept="image/*,application/pdf" multiple style="display:none;">
+            <div class="pg-grid" id="pgGrid_poster"></div>
+          </div>
+        </div>
+
+        <div id="pgLightbox" onclick="if(event.target===this)pgTutup()">
+          <button class="lb-btn" style="top:18px;right:22px;" onclick="pgTutup()" title="Tutup (Esc)">✕</button>
+          <button class="lb-btn" style="left:22px;top:50%;" id="pgPrev" onclick="pgGeser(-1)" title="Sebelumnya">‹</button>
+          <button class="lb-btn" style="right:22px;top:50%;" id="pgNext" onclick="pgGeser(1)" title="Berikutnya">›</button>
+          <div class="lb-body" id="pgLbBody"></div>
+          <div class="lb-cap" id="pgLbCap"></div>
+        </div>
+      </div>
+
+      <div class="content-page" id="pageArsip" style="display:none;">
+        <div class="page-head">
+          <div class="page-title">
+            <div class="sq">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8"/><path d="M10 12h4"/></svg>
+            </div>
+            <div>
+              <h1>Arsip Tahun Pelajaran</h1>
+              <div class="sub">Simpan salinan siswa, absensi, dan nilai per tahun pelajaran agar tetap bisa dilihat dan dilaporkan setelah data direset</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:18px;padding:18px 20px;" id="arsipServerCard">
+          <h2 style="font-size:15px;margin:0 0 6px;">☁ Penyimpanan Server (Supabase)</h2>
+          <div id="arsipServerMsg" style="font-size:12.5px;line-height:1.6;color:var(--ink-soft);">Memeriksa koneksi ke server...</div>
+          <div id="arsipSqlWrap" style="display:none;margin-top:12px;">
+            <pre id="arsipSqlText" style="margin:0;padding:12px 14px;background:#0F1A2B;color:#DCE6F5;border-radius:10px;font-size:11.5px;line-height:1.55;overflow:auto;max-height:260px;white-space:pre;"></pre>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;">
+              <button class="btn primary" onclick="arsipSalinSql()">📋 Salin SQL</button>
+              <button class="btn" onclick="arsipRender()">🔄 Cek Ulang</button>
+              <span id="arsipServerCopy" style="font-size:12.5px;"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:18px;padding:18px 20px;">
+          <h2 style="font-size:15px;margin:0 0 4px;">💾 Simpan Arsip</h2>
+          <div class="sub" style="margin-bottom:14px;font-size:12.5px;line-height:1.6;">
+            Menyimpan salinan <b>data siswa, absensi (Juli&ndash;Juni tahun pelajaran itu), dan semua nilai</b> semua kelas.
+            Arsip disimpan di <b>server (Supabase)</b> sehingga tetap ada walau data aplikasi direset, dan bisa diunduh sebagai file <b>.json</b> sebagai cadangan tambahan.
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+            <div class="field select-wrap" style="min-width:180px;">
+              <label>Tahun Pelajaran</label>
+              <select id="arsipTA"></select>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-soft);padding-bottom:10px;">
+              <input type="checkbox" id="arsipSekalianUnduh" checked> Sekalian unduh file cadangan (.json)
+            </label>
+            <button class="btn primary" id="btnArsipSimpan" onclick="arsipSimpan()">💾 Simpan Arsip Sekarang</button>
+            <button class="btn" onclick="document.getElementById('arsipFile').click()">📂 Impor Arsip (.json)</button>
+            <input type="file" id="arsipFile" accept=".json,application/json" style="display:none;" onchange="arsipImporFile(this)">
+          </div>
+          <div id="arsipStatus" style="margin-top:10px;font-size:12.5px;color:var(--ink-soft);"></div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:18px;">
+          <div class="table-head">
+            <h2>Daftar Arsip <span class="badge" id="arsipCount">0 arsip</span></h2>
+          </div>
+          <div class="table-scroll">
+            <table class="att">
+              <thead><tr>
+                <th class="name-col" style="text-align:left;">Tahun Pelajaran</th>
+                <th>Disimpan</th>
+                <th>Kelas</th>
+                <th>Siswa</th>
+                <th>Catatan Absensi</th>
+                <th>Nilai Terisi</th>
+                <th>Ukuran</th>
+                <th style="text-align:center;">Aksi</th>
+              </tr></thead>
+              <tbody id="arsipBody"></tbody>
+            </table>
+          </div>
+          <div class="sub" style="padding:12px 20px 16px;font-size:11.5px;line-height:1.6;">
+            <b>Catatan:</b> arsip bertanda <b>&#9729; Server</b> tersimpan di Supabase dan <b>tidak ikut terhapus</b> saat Reset Data. Arsip bertanda <b>Browser</b> hanya ada di perangkat ini (muncul bila tabel server belum dibuat); gunakan tombol <b>Pindah ke server</b> setelah tabel siap. Tetap simpan file <b>.json</b> sebagai cadangan.
+          </div>
+        </div>
+      </div>
+
+      <div class="content-page" id="pageBackup" style="display:none;">
+        <div class="page-head">
+          <div class="page-title">
+            <div class="sq">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            </div>
+            <div>
+              <h1>Backup &amp; Tahun Ajaran Baru</h1>
+              <div class="sub">Unduh seluruh data ke komputer, lalu kosongkan data untuk memulai tahun ajaran baru</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:18px;padding:18px 20px;">
+          <h2 style="font-size:15px;margin:0 0 4px;">📥 Unduh Backup Lengkap</h2>
+          <div class="sub" style="margin-bottom:14px;">
+            Mengambil semua data langsung dari server (bukan dari tampilan yang sedang dibuka), lalu disimpan sebagai file di komputer Anda.
+            <strong>Lakukan ini sebelum mereset data di bawah.</strong>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button class="btn primary" id="btnBackupJson" onclick="downloadBackupJson()">⬇ Unduh Backup (JSON &middot; Lengkap)</button>
+            <button class="btn" id="btnBackupExcel" onclick="downloadBackupExcel()">⬇ Unduh Backup (Excel)</button>
+            <span id="backupStatusMsg" style="font-size:12.5px;color:var(--ink-soft);"></span>
+          </div>
+          <div class="sub" style="margin-top:12px;font-size:11.5px;line-height:1.6;">
+            <strong>JSON</strong>: berisi semua data apa adanya termasuk file/foto yang diunggah (RPP, Bahan Ajar, LKPD, dst) — paling lengkap, cocok disimpan sebagai arsip.<br>
+            <strong>Excel</strong>: ringkasan tiap data dalam bentuk tabel yang mudah dibuka & dibaca manual (isi file/foto tidak disertakan di Excel, hanya ada di JSON).
+          </div>
+        </div>
+
+        <div id="lapHostBackup"></div>
+
+        <div class="panel-card" style="margin-bottom:18px;border:1px solid var(--red);">
+          <div class="table-head" style="background:var(--red-bg);">
+            <h2 style="color:var(--red);">⚠️ Reset Data (Tahun Ajaran Baru)</h2>
+          </div>
+          <div style="padding:16px 20px 20px;">
+            <div class="sub" style="margin-bottom:14px;line-height:1.6;">
+              Menghapus data yang dicentang <strong>secara permanen dari server</strong> dan <strong>tidak bisa dibatalkan</strong>.
+              Pastikan Anda sudah mengunduh backup di atas sebelum melanjutkan.
+              Data pengaturan struktural (Data Master, Identitas &amp; Kop Surat Jurnal) <strong>tidak</strong> termasuk di sini supaya aplikasi tetap bisa dipakai setelah direset.
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="backupSelectAllChk" onchange="toggleAllBackupDomains(this.checked)">
+              Pilih Semua
+            </label>
+            <div id="backupDomainList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-bottom:16px;"></div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px;">
+              <label style="font-size:12.5px;color:var(--ink-soft);">Ketik <strong class="mono">HAPUS</strong> untuk konfirmasi:</label>
+              <input type="text" id="backupConfirmInput" placeholder="HAPUS" style="height:34px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font-size:13px;width:120px;" oninput="checkBackupResetEnable()">
+              <button class="btn" id="btnResetBackupData" disabled style="background:var(--red);color:#fff;border:none;" onclick="resetSelectedBackupDomains()">🗑 Hapus Data yang Dipilih</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-page" id="pagePengaturan" style="display:none;">
+        <div class="page-head">
+          <div class="page-title">
+            <div class="sq">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            </div>
+            <div>
+              <h1>Pengaturan</h1>
+              <div class="sub" id="pengSub">Data Siswa &middot; Kelas <span id="labelKelas2">X TAV 1</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pengtab" id="pengTabSiswa">
+        <div class="panel-card">
+          <div class="table-head">
+            <h2>Daftar Siswa <span class="badge" id="pengCount">1 data</span></h2>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="field select-wrap" style="min-width:150px;">
+                <select id="pengKelasSelect" style="height:36px;"></select>
+              </div>
+              <button class="btn" id="btnImportSiswa" style="white-space:nowrap;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+                Import
+              </button>
+              <input type="file" id="importFile" accept=".csv,.txt" style="display:none;">
+              <button class="btn primary" id="btnAddSiswa" style="white-space:nowrap;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                Siswa
+              </button>
+            </div>
+          </div>
+          <div style="padding:0 20px 14px;font-size:11.5px;color:var(--ink-faint);">
+            Format file import (.csv): <span class="mono">Nama,NIS,Mapel,JK</span> — satu siswa per baris. Kolom Mapel opsional (default BING), kolom JK opsional (L/P, default L).
+          </div>
+          <div class="table-scroll">
+            <table class="att">
+              <thead>
+                <tr>
+                  <th class="no-col">No</th>
+                  <th class="name-col">Nama</th>
+                  <th class="induk-col">NIS</th>
+                  <th class="jk-col">Jenis Kelamin</th>
+                  <th style="text-align:right;padding-right:20px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="pengBody"></tbody>
+            </table>
+          </div>
+        </div>
+        </div>
+
+        <div class="pengtab" id="pengTabMaster" style="display:none;">
+          <div class="panel-card" style="margin-bottom:18px;padding:18px 20px;">
+            <h2 style="font-size:15px;margin:0 0 4px;">Bulan Aktif</h2>
+            <div class="sub" style="margin-bottom:12px;">Centang bulan yang muncul di filter Kehadiran.</div>
+            <div id="masterBulanList" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+          </div>
+
+          <div class="panel-card" style="margin-bottom:18px;padding:18px 20px;">
+            <h2 style="font-size:15px;margin:0 0 4px;">Tahun</h2>
+            <div class="sub" style="margin-bottom:12px;">Daftar tahun ajaran yang tersedia di filter.</div>
+            <div id="masterTahunList" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
+            <div style="display:flex;gap:8px;max-width:260px;">
+              <input type="text" id="inputTahunBaru" placeholder="Contoh: 2027" style="flex:1;height:36px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13px;">
+              <button class="btn primary" id="btnAddTahun">Tambah</button>
+            </div>
+          </div>
+
+          <div class="panel-card" style="padding:18px 20px;">
+            <h2 style="font-size:15px;margin:0 0 4px;">Mata Pelajaran</h2>
+            <div class="sub" style="margin-bottom:12px;">Daftar mapel untuk filter dan data siswa.</div>
+            <div id="masterMapelList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" id="inputMapelKode" placeholder="Kode (contoh: MTK)" style="width:140px;height:36px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13px;">
+              <input type="text" id="inputMapelNama" placeholder="Nama mapel (contoh: Matematika)" style="flex:1;min-width:180px;height:36px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13px;">
+              <button class="btn primary" id="btnAddMapel">Tambah</button>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:12px;margin-top:18px;">
+            <button class="btn primary" id="btnSaveMaster">Simpan Pengaturan</button>
+            <span id="masterSaved" style="font-size:12.5px;color:#1F7A46;display:none;">Tersimpan.</span>
+          </div>
+        </div>
+
+        <div class="pengtab" id="pengTabKelas" style="display:none;">
+          <div class="panel-card" style="max-width:460px;padding:18px 20px;">
+            <h2 style="font-size:15px;margin:0 0 4px;">Kelas &amp; Wali Kelas</h2>
+            <div class="sub" style="margin-bottom:14px;">Atur nama &amp; wali kelas untuk 3 kelas yang Anda ampu. Data siswa &amp; kehadiran tersimpan terpisah per kelas.</div>
+
+            <div style="padding:12px 14px;border:1px solid var(--line-soft);border-radius:10px;margin-bottom:12px;">
+              <div class="field" style="margin-bottom:10px;">
+                <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">Nama Kelas 1</label>
+                <input type="text" id="inputKelas1" placeholder="Contoh: X TAV 1" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+              </div>
+              <div class="field">
+                <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">Nama Wali Kelas 1</label>
+                <input type="text" id="inputWaliKelas1" placeholder="Contoh: Bu Siti" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">NIP Wali Kelas 1</label>
+                <input type="text" id="inputNipWaliKelas1" placeholder="Contoh: 198501012010011001" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+              </div>
+            </div>
+
+            <div style="padding:12px 14px;border:1px solid var(--line-soft);border-radius:10px;margin-bottom:12px;">
+              <div class="field" style="margin-bottom:10px;">
+                <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">Nama Kelas 2</label>
+                <input type="text" id="inputKelas2" placeholder="Contoh: X TAV 2" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+              </div>
+              <div class="field">
+                <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">Nama Wali Kelas 2</label>
+                <input type="text" id="inputWaliKelas2" placeholder="Contoh: Pak Budi" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">NIP Wali Kelas 2</label>
+                <input type="text" id="inputNipWaliKelas2" placeholder="Contoh: 198501012010011001" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+              </div>
+            </div>
+
+            <div style="padding:12px 14px;border:1px solid var(--line-soft);border-radius:10px;margin-bottom:16px;">
+              <div class="field" style="margin-bottom:10px;">
+                <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">Nama Kelas 3</label>
+                <input type="text" id="inputKelas3" placeholder="Contoh: X TAV 3" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+              </div>
+              <div class="field">
+                <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">Nama Wali Kelas 3</label>
+                <input type="text" id="inputWaliKelas3" placeholder="Contoh: Bu Rina" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">NIP Wali Kelas 3</label>
+                <input type="text" id="inputNipWaliKelas3" placeholder="Contoh: 198501012010011001" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+              </div>
+            </div>
+
+            <button class="btn primary" id="btnSaveKelas">Simpan</button>
+            <span id="kelasSaved" style="margin-left:10px;font-size:12.5px;color:#1F7A46;display:none;">Tersimpan.</span>
+          </div>
+        </div>
+
+        <div class="pengtab" id="pengTabAkun" style="display:none;">
+          <div class="panel-card" style="max-width:420px;padding:18px 20px;">
+            <h2 style="font-size:15px;margin:0 0 4px;">Akun &amp; Login</h2>
+            <div class="sub" style="margin-bottom:16px;">Ubah username &amp; password untuk masuk ke aplikasi ini. Tersimpan di perangkat ini saja.</div>
+
+            <div class="modal-error" id="akunError" style="display:none;margin-bottom:12px;"></div>
+            <div id="akunSuccess" style="display:none;margin-bottom:12px;font-size:12.5px;color:#1F7A46;background:#E5F6EC;border:1px solid #BFE3CC;padding:8px 11px;border-radius:8px;">Perubahan tersimpan.</div>
+
+            <div class="field" style="margin-bottom:12px;">
+              <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">Password Saat Ini</label>
+              <input type="password" id="akunPassLama" placeholder="Masukkan password yang sedang dipakai" autocomplete="off" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+            </div>
+
+            <div style="height:1px;background:var(--line-soft);margin:16px 0;"></div>
+
+            <div class="field" style="margin-bottom:12px;">
+              <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">Username Baru</label>
+              <input type="text" id="akunUserBaru" placeholder="Kosongkan bila tidak diubah" autocomplete="off" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+              <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">Password Baru</label>
+              <input type="password" id="akunPassBaru" placeholder="Kosongkan bila tidak diubah" autocomplete="off" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+            </div>
+            <div class="field" style="margin-bottom:18px;">
+              <label style="display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;">Ulangi Password Baru</label>
+              <input type="password" id="akunPassBaruUlang" placeholder="Ulangi password baru" autocomplete="off" style="width:100%;height:38px;border-radius:8px;border:1px solid var(--line);padding:0 12px;font-size:13.5px;">
+            </div>
+
+            <button class="btn primary" id="btnSaveAkun">Simpan Perubahan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <div class="trace"></div>
+        &copy; 2026 Gurit's Si Jago &mdash; Aplikasi Sistem Informasi Jurnal &amp; Agenda Guru Online<br>
+        Dibuat &amp; dikembangkan oleh <strong>Gurit Aditya Khrisna</strong>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Tambah Siswa</h3>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Nama Siswa</label>
+          <input type="text" id="inputNama" placeholder="Contoh: Lutfillah">
+        </div>
+        <div class="field" style="margin-top:12px;">
+          <label>NIS</label>
+          <input type="text" id="inputNis" placeholder="Contoh: 20240002">
+        </div>
+        <div class="field" style="margin-top:12px;">
+          <label>Jenis Kelamin</label>
+          <select id="inputGender">
+            <option value="L">Laki-laki</option>
+            <option value="P">Perempuan</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:12px;">
+          <label>Mapel</label>
+          <select id="inputMapel">
+            <option value="BING">Bahasa Inggris</option>
+            <option value="DEL">Digital Elektronika</option>
+            <option value="PRG">Pemrograman C++/Python</option>
+            <option value="IOT">Sistem IoT</option>
+          </select>
+        </div>
+        <div class="modal-error" id="modalError"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="modalCancel">Batal</button>
+        <button class="btn primary" id="modalSave">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="absenModalOverlay">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3>Ambil Absen Harian</h3>
+        <button class="modal-close" id="absenModalClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Tanggal</label>
+          <select id="absenModalTanggal"></select>
+        </div>
+        <div id="absenModalList" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;margin-top:14px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="absenModalCancel">Batal</button>
+        <button class="btn primary" id="absenModalSave">Simpan Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="metakogModalOverlay">
+    <div class="modal-box" style="max-width:820px;">
+      <div class="modal-head">
+        <h3>Pratinjau Lembar Refleksi Metakognitif</h3>
+        <button class="modal-close" id="metakogModalClose" onclick="closeMetakogPreview()">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:0;">
+        <iframe id="metakogPreviewFrame" style="width:100%;height:70vh;border:none;display:block;background:#fff;"></iframe>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeMetakogPreview()">Tutup</button>
+        <button class="btn primary" onclick="printMetakogPreview()">Cetak</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="jw-toast" id="jwToast"></div>
+<div class="jw-pdf-loading" id="jwPdfLoading">
+  <div class="jw-spinner"></div>
+  <div class="jw-pdf-loading-text">Membuat PDF...</div>
+</div>
+
+<!-- Seluruh JavaScript aplikasi (ES Modules). Titik masuk: js/app.js -->
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
